@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e9">
+  <title>嘘｜她声与共振 · ASVA 活泉线上艺术画廊</title>
+  <meta name="description" content="ASVA 活泉线上艺术画廊特展《嘘｜她声与共振》：日间轻纱宣纸水院与夜间暮色东方夜宴双模沉浸体验，22 件女性主题艺术作品、语音导览与 AI 诗意伴读。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="嘘｜她声与共振 · ASVA 活泉线上艺术画廊">
+  <meta property="og:description" content="她不高声，也不沉默。不唱大调，只唱自己。点击开启轻纱宣纸与暮色微光中的沉浸观展之旅。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b33d2e'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23fff9f5' font-size='11' font-family='serif'%3EAS%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 东方建筑氛围背景层（轻纱帷幔 + 霞光/暮色光晕 + 庭院花窗 + 悬浮微光粒子） -->
+  <div class="ambient-scene" aria-hidden="true">
+    <div class="paper-grain"></div>
+    <div class="light-wash light-wash--left"></div>
+    <div class="light-wash light-wash--right"></div>
+    <div class="silk-veil silk-veil--left"></div>
+    <div class="silk-veil silk-veil--right"></div>
+    <div class="courtyard-lattice"></div>
+    <div class="gallery-floor-plane"></div>
+    <canvas id="ambientCanvas" class="ambient-canvas"></canvas>
+  </div>
+
+  <!-- 序厅 · 屏息入馆仪式 -->
+  <section class="prologue" id="prologue" aria-label="展览序厅">
+    <div class="prologue-inner">
+      <div class="seal-stamp" aria-hidden="true">AS<br>VA</div>
+      <p class="prologue-org">ASVA 活泉 · 线上艺术画廊</p>
+      <h1 class="prologue-title">嘘｜她声与共振</h1>
+      <p class="prologue-subtitle">小调，也是一种发声</p>
+      <p class="prologue-quote">她不高声，也不沉默。不唱大调，只唱自己。</p>
+      <p class="prologue-preface">
+        当「嘘」落下，并不代表沉默。22 件跨越丙烯、油画、水晶矿石、电子手绘与 AI 的女性创作，将在轻纱宣纸与温柔暮色中，邀你屏息聆听一场属于自己的共振。
+      </p>
+
+      <div class="prologue-actions">
+        <button class="enter-btn" id="enterGalleryBtn">
+          <span>轻启画廊 · 开启声韵</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="prologue-hint">点击进入将自动开启东方轻音乐，支持随时切换日间宣纸 / 温柔暮色</p>
+      </div>
+
+      <div class="prologue-theme-row">
+        <div class="theme-switch" role="group" aria-label="入馆氛围选择">
+          <button class="theme-opt is-active" data-set-theme="day">☀ 日间宣纸</button>
+          <button class="theme-opt" data-set-theme="twilight">☾ 暮色微光</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 顶部导航栏 -->
+  <header class="topbar" id="topbar">
+    <div class="brand-wrap">
+      <div class="seal-stamp seal-stamp--sm" aria-hidden="true">AS<br>VA</div>
+      <div class="brand-text">
+        <span class="brand-name">嘘｜她声与共振</span>
+        <span class="brand-sub">ASVA 活泉 · 线上艺术画廊</span>
+      </div>
+    </div>
+
+    <nav class="act-nav" id="actNav" aria-label="四幕展厅导航"></nav>
+
+    <div class="topbar-controls">
+      <button class="pill-btn" id="viewModeBtn" title="切换空间漫步与全览画册">全览画册</button>
+
+      <div class="theme-switch" role="group" aria-label="昼夜模式切换">
+        <button class="theme-opt is-active" data-set-theme="day">宣纸</button>
+        <button class="theme-opt" data-set-theme="twilight">暮色</button>
+      </div>
+
+      <button class="pill-btn" id="bgmToggleBtn" aria-label="背景轻音乐开关" title="东方背景轻音乐">
+        <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="bgmLabel">轻音乐</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主展厅区域 -->
+  <main class="gallery-main">
+    <!-- 模式一：第一人称空间漫步视图（左画作 + 右画作介绍与语音说明） -->
+    <section class="spatial-view" id="spatialView" aria-label="沉浸式空间画廊">
+      <div class="act-wall-banner">
+        <div class="act-wall-left">
+          <span class="act-wall-roman" id="actRoman">第一幕</span>
+          <h2 class="act-wall-title" id="actTitle">凝视与标签</h2>
+          <span class="act-wall-en" id="actEn">ACT I · THE GAZE & LABELS</span>
+        </div>
+        <div class="act-wall-counter" id="workCounter">01 / 22</div>
+      </div>
+
+      <div class="exhibit-stage" id="exhibitStage">
+        <!-- 左侧：立面画墙与装裱画作 -->
+        <div class="artwork-wall-col">
+          <div class="artwork-spotlight" aria-hidden="true"></div>
+          <div class="artwork-frame-outer" id="artworkFrame" title="点击全屏高清放大鉴赏">
+            <img id="artworkImg" src="" alt="">
+            <span class="zoom-pill">点击放大细赏</span>
+          </div>
+          <div class="artwork-reflection" aria-hidden="true"></div>
+
+          <!-- 地面水波漫步光环导航 -->
+          <div class="floor-walk-bar">
+            <button class="floor-ripple-btn" id="prevWalkBtn" aria-label="漫步至上一幅画">
+              <span>‹ 上一幅</span>
+            </button>
+            <button class="floor-ripple-btn" id="nextWalkBtn" aria-label="点击光环漫步至下一幅画">
+              <span class="ripple-dot" aria-hidden="true"></span>
+              <span>漫步下一幅 ›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧：紧邻画作的展签、语音说明与完整创作自述 -->
+        <aside class="placard-col" aria-label="画作介绍与语音说明">
+          <div class="placard-meta-top">
+            <span class="placard-num" id="placardNum">NO. 01</span>
+            <span class="placard-medium" id="placardMedium">AI 共创</span>
+          </div>
+
+          <h3 class="placard-title" id="placardTitle">作品标题</h3>
+          <div class="placard-artist-row">
+            <span class="placard-artist" id="placardArtist">艺术家</span>
+            <span class="placard-size" id="placardSize"></span>
+          </div>
+
+          <!-- 单幅作品语音说明（支持后续无缝替换为 MP3 原声） -->
+          <div class="voice-card" id="voiceCard">
+            <button class="voice-play-btn" id="voicePlayBtn" aria-label="播放或暂停本幅画作语音说明">▶</button>
+            <div class="voice-info">
+              <div class="voice-head">
+                <span class="voice-label">画作语音说明</span>
+                <span class="voice-badge" id="voiceBadge">AI 诗意伴读 · 待补充原声</span>
+              </div>
+              <div class="voice-wave-track">
+                <div class="voice-wave-bars" id="voiceWaveBars"></div>
+                <span class="voice-time" id="voiceTime">00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="placard-statement-wrap" id="statementWrap">
+            <div class="placard-statement" id="placardStatement"></div>
+            <div class="ai-note-box">
+              <div class="ai-note-title">✳ ASVA 诗意策展导读</div>
+              <div id="placardAiNote"></div>
+            </div>
+          </div>
+
+          <div class="placard-footer">
+            <div class="placard-tags" id="placardTags"></div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="resonate-btn" id="resonateBtn">
+                <span id="resonateIcon">♡</span>
+                <span>共鸣</span>
+                <span id="resonateCount">18</span>
+              </button>
+              <button class="resonate-btn" id="openTicketBtn">生成共振藏票</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 22 件作品微缩导览尺 -->
+      <div class="thumb-rail" id="thumbRail" aria-label="作品缩略图导览"></div>
+    </section>
+
+    <!-- 模式二：全览画册网格 -->
+    <section class="overview-view" id="overviewView" aria-label="全览画册">
+      <div class="overview-toolbar">
+        <div class="filter-pills" id="mediumFilters">
+          <button class="act-tab is-active" data-medium="all">全部作品 (22)</button>
+          <button class="act-tab" data-medium="AI">AI 共创 (9)</button>
+          <button class="act-tab" data-medium="paint">布面丙烯与油画 (10)</button>
+          <button class="act-tab" data-medium="digital">电子手绘 (3)</button>
+        </div>
+        <button class="pill-btn" id="backToSpatialBtn">← 返回沉浸漫步</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </section>
+  </main>
+
+  <!-- 底部悬浮交互栏 -->
+  <div class="bottom-dock">
+    <div class="dock-left">
+      <button class="pill-btn" id="autoStrollBtn" title="开启电影级自动漫游观展">
+        <span id="autoStrollDot">○</span>
+        <span id="autoStrollLabel">自动漫游</span>
+      </button>
+    </div>
+
+    <button class="ai-bar-btn" id="openAiBtn">
+      <span>✳ AI 诗意伴读 · 情绪寻画</span>
+      <svg class="silk-sine-svg" viewBox="0 0 80 20" aria-hidden="true">
+        <path d="M2 10 Q 12 2, 22 10 T 42 10 T 62 10 T 78 10" />
+      </svg>
+    </button>
+
+    <button class="wechat-mini-card" id="openWechatBtn" aria-label="打开 ASVA 微信艺术社群二维码">
+      <div class="wechat-mini-text">
+        <span class="wechat-mini-title">ASVA 微信艺术社群</span>
+        <span class="wechat-mini-sub">扫码入群 · 领取电子画册</span>
+      </div>
+      <div class="wechat-mini-qr" id="miniQrBox"></div>
+    </button>
+  </div>
+
+  <!-- AI 诗意伴读 · 情绪寻画侧滑抽屉 -->
+  <div class="modal-backdrop" id="aiBackdrop"></div>
+  <aside class="ai-drawer" id="aiDrawer" aria-label="AI 诗意策展人">
+    <div class="drawer-head">
+      <h3>✳ ASVA AI 诗意伴读</h3>
+      <button class="pill-btn" id="closeAiBtn">关闭</button>
+    </div>
+    <div class="drawer-body" id="aiChatBody">
+      <div class="ai-msg ai-msg--bot">
+        你好，欢迎走进《嘘｜她声与共振》。<br>
+        告诉我你此刻的心情，或点选下方的一缕情绪，我将带你漫步至最与你共鸣的那幅画前。
+      </div>
+      <div class="mood-chips" id="moodChips">
+        <button class="mood-chip" data-mood="最近觉得被很多期待和标签压得喘不过气">被期待与标签压得喘不过气</button>
+        <button class="mood-chip" data-mood="心里有些没说出口的伤痕，想被温柔看见">心里的伤痕想被温柔看见</button>
+        <button class="mood-chip" data-mood="在亲密关系里寻找边界和独立">亲密关系里的边界与独立</button>
+        <button class="mood-chip" data-mood="想要自由、辽阔和重新爱自己的力量">寻找自由与爱自己的力量</button>
+      </div>
+    </div>
+    <form class="drawer-foot" id="aiChatForm">
+      <input class="drawer-input" id="aiChatInput" type="text" placeholder="写下一句此刻的感受…" autocomplete="off">
+      <button class="drawer-send" type="submit">寻画</button>
+    </form>
+  </aside>
+
+  <!-- 微信社群二维码私域邀约弹窗 -->
+  <div class="modal-backdrop" id="wechatModal">
+    <div class="dialog-card">
+      <button class="dialog-close" id="closeWechatBtn" aria-label="关闭">✕</button>
+      <div class="seal-stamp seal-stamp--sm" aria-hidden="true">AS<br>VA</div>
+      <h3 style="margin-top:14px;font-family:var(--serif);font-size:20px;font-weight:400;letter-spacing:0.14em;">ASVA 活泉 · 微信艺术社群</h3>
+      <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--ink-soft);">
+        长按或扫码加入 ASVA 艺术雅集<br>
+        领取《嘘｜她声与共振》无水印电子画册 · 参与下期 AI 与手绘艺术共创
+      </p>
+      <div class="qr-frame-lg" id="largeQrBox"></div>
+      <p id="qrReplaceHint" style="font-size:11.5px;color:var(--ink-faint);line-height:1.7;">
+        微信内可直接长按识别二维码入群<br>
+        （将真实群二维码保存为 <code>assets/wechat-qr.png</code> 即可自动替换）
+      </p>
+      <div style="margin-top:16px;">
+        <button class="pill-btn" id="copyCodeBtn">一键复制入群暗号：ASVA她声共振</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 专属共振电子藏票弹窗 -->
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="dialog-card">
+      <button class="dialog-close" id="closeTicketBtn" aria-label="关闭">✕</button>
+      <h3 style="font-family:var(--serif);font-size:19px;font-weight:400;letter-spacing:0.14em;">生成你的专属共振藏票</h3>
+      <p style="margin-top:6px;font-size:12px;color:var(--ink-faint);">结合当前共鸣画作，实时绘制独一无二的声波艺术纪念卡</p>
+      <canvas id="ticketCanvas" class="ticket-preview-canvas" width="640" height="920"></canvas>
+      <input id="ticketNoteInput" class="ticket-input" type="text" maxlength="28" placeholder="写下一句留给自己的小调（选填）…">
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="pill-btn" id="refreshTicketBtn">更新寄语</button>
+        <button class="enter-btn" id="downloadTicketBtn" style="padding:10px 24px;font-size:13px;">保存高清藏票</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全屏高清放大查看 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox-bar">
+      <button class="pill-btn" id="lbCloseBtn" style="color:#f3eae2;border-color:rgba(255,255,255,0.25);">✕ 关闭</button>
+      <span id="lbTitle" style="font-family:var(--serif);letter-spacing:0.12em;font-size:14px;"></span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="pill-btn" id="lbZoomOut" style="color:#f3eae2;border-color:rgba(255,255,255,0.25);">−</button>
+        <span id="lbScaleText" style="font-size:12px;min-width:44px;text-align:center;">100%</span>
+        <button class="pill-btn" id="lbZoomIn" style="color:#f3eae2;border-color:rgba(255,255,255,0.25);">＋</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <img id="lbImg" src="" alt="">
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="audio-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
