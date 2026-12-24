@@ -60,9 +60,6 @@
   const resonateIcon = $("resonateIcon");
   const resonateCount = $("resonateCount");
 
-  const autoStrollBtn = $("autoStrollBtn");
-  const autoStrollDot = $("autoStrollDot");
-  const autoStrollLabel = $("autoStrollLabel");
   const gyroBtn = $("gyroBtn");
   const gyroLabel = $("gyroLabel");
 
@@ -105,9 +102,6 @@
     },
     onAutoTourStop: () => {
       state.autoTour = false;
-      autoStrollBtn.classList.remove("is-active");
-      autoStrollDot.textContent = "○";
-      autoStrollLabel.textContent = "自动导览";
     },
     onOpenWechat: () => openWechatModal()
   });
@@ -537,15 +531,6 @@
     btn.addEventListener("pointerup", onUp);
     btn.addEventListener("pointerleave", onUp);
     btn.addEventListener("pointercancel", onUp);
-  });
-
-  // Auto-Tour
-  autoStrollBtn.addEventListener("click", () => {
-    state.autoTour = !state.autoTour;
-    gallery3d.setAutoTour(state.autoTour);
-    autoStrollBtn.classList.toggle("is-active", state.autoTour);
-    autoStrollDot.textContent = state.autoTour ? "●" : "○";
-    autoStrollLabel.textContent = state.autoTour ? "导览中" : "自动导览";
   });
 
   // AR Gyroscope
