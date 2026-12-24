@@ -1,8 +1,9 @@
 /**
- * ASVA 活泉 · 东方诗意音频引擎
- * 1. 整体背景轻音乐：优先加载 audio/bgm.mp3；未提供时自动启用 Web Audio API 东方五声轻音乐合成器（昼夜调式自适应）
- * 2. 单幅作品语音说明：优先加载 audio/voice-{id}.mp3；未提供时自动启用温柔中文语音伴读试听（Web Speech API + 丝绸声波进度）
- * 3. 语音播放时背景音乐自动柔和压低（Auto-Ducking），结束后平滑恢复
+ * ASVA 活泉 · 舒缓钢琴轻音乐 & 语音导览引擎
+ * 1. 彻底去除持续低频铺底音（零嗡嗡声），采用清透柔和的「柔音钢琴（Felt Piano）+ 展厅微混响」
+ *    演奏真实舒缓的东方五声 / 治愈系分解和弦旋律（日间清亮温柔 / 暮色静谧诗意）
+ * 2. 仍支持后续放入 audio/bgm.mp3 与 audio/voice-01.mp3 ~ voice-22.mp3 无缝替换
+ * 3. 播放语音说明时，轻音乐自动柔和压低音量（Auto-Ducking），结束后平滑恢复
  */
 
 class AsvaAudioEngine {
@@ -10,28 +11,31 @@ class AsvaAudioEngine {
     this.bgmUrl = config.bgmUrl || "audio/bgm.mp3";
     this.enableCustomBgm = Boolean(config.enableCustomBgm);
     this.enableCustomVoice = Boolean(config.enableCustomVoice);
+
     this.ctx = null;
     this.masterGain = null;
     this.bgmGain = null;
+    this.reverbSend = null;
+
     this.isBgmPlaying = false;
     this.isDucked = false;
     this.theme = "day"; // "day" | "twilight"
 
-    // Custom BGM audio element (if user adds audio/bgm.mp3 later)
+    // Custom BGM audio element
     this.customBgmEl = null;
     this.hasCustomBgm = false;
     this.bgmChecked = false;
 
-    // Generative Oriental Pentatonic BGM state
-    this.noteTimer = null;
-    this.padOscs = [];
-    this.stepIndex = 0;
+    // Felt-Piano Sequencer State
+    this.seqTimer = null;
+    this.barIndex = 0;
+    this.beatIndex = 0;
 
-    // Voice Guide state
+    // Voice Guide State
     this.voiceEl = null;
     this.isVoicePlaying = false;
     this.currentVoiceId = null;
-    this.voiceMode = "idle"; // "file" | "tts" | "sim" | "idle"
+    this.voiceMode = "idle";
     this.simTimer = null;
     this.simElapsed = 0;
     this.simDuration = 28;
@@ -57,13 +61,48 @@ class AsvaAudioEngine {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
+
+      // Master bus with gentle high-pass (cuts muddy <160Hz hum completely!)
+      const hp = this.ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 165;
+
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.85;
+
+      hp.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
       this.bgmGain = this.ctx.createGain();
       this.bgmGain.gain.value = 0.0001;
-      this.bgmGain.connect(this.masterGain);
+      this.bgmGain.connect(hp);
+
+      // Soft airy gallery echo/reverb send (two delicate stereo-feel taps)
+      this.reverbSend = this.ctx.createGain();
+      this.reverbSend.gain.value = 0.32;
+
+      const delay1 = this.ctx.createDelay(1.0);
+      delay1.delayTime.value = 0.36;
+      const delay2 = this.ctx.createDelay(1.0);
+      delay2.delayTime.value = 0.62;
+
+      const fb1 = this.ctx.createGain();
+      fb1.gain.value = 0.28;
+      const fb2 = this.ctx.createGain();
+      fb2.gain.value = 0.22;
+
+      const wetFilter = this.ctx.createBiquadFilter();
+      wetFilter.type = "lowpass";
+      wetFilter.frequency.value = 1650;
+
+      this.reverbSend.connect(delay1);
+      this.reverbSend.connect(delay2);
+      delay1.connect(fb1);
+      fb1.connect(delay2);
+      delay2.connect(fb2);
+      fb2.connect(wetFilter);
+      delay1.connect(wetFilter);
+      wetFilter.connect(this.bgmGain);
     }
     if (this.ctx.state === "suspended") {
       this.ctx.resume();
@@ -72,9 +111,6 @@ class AsvaAudioEngine {
 
   setTheme(theme) {
     this.theme = theme === "twilight" ? "twilight" : "day";
-    if (this.isBgmPlaying && !this.hasCustomBgm && this.ctx) {
-      this._refreshPadHarmonics();
-    }
   }
 
   async startBgm() {
@@ -88,16 +124,15 @@ class AsvaAudioEngine {
       if (!this.customBgmEl) {
         this.customBgmEl = new Audio(this.bgmUrl);
         this.customBgmEl.loop = true;
-        this.customBgmEl.volume = this.isDucked ? 0.14 : 0.42;
+        this.customBgmEl.volume = this.isDucked ? 0.14 : 0.4;
       }
       this.customBgmEl.play().catch(() => {});
     } else {
       const now = this.ctx.currentTime;
       this.bgmGain.gain.cancelScheduledValues(now);
       this.bgmGain.gain.setValueAtTime(Math.max(this.bgmGain.gain.value, 0.0001), now);
-      this.bgmGain.gain.exponentialRampToValueAtTime(this.isDucked ? 0.16 : 0.55, now + 1.8);
-      this._startWarmPad();
-      this._scheduleNextNote();
+      this.bgmGain.gain.exponentialRampToValueAtTime(this.isDucked ? 0.16 : 0.68, now + 1.4);
+      this._scheduleNextBeat();
     }
 
     if (this.onBgmStateChange) this.onBgmStateChange(true);
@@ -113,23 +148,17 @@ class AsvaAudioEngine {
       const now = this.ctx.currentTime;
       this.bgmGain.gain.cancelScheduledValues(now);
       this.bgmGain.gain.setValueAtTime(Math.max(this.bgmGain.gain.value, 0.0001), now);
-      this.bgmGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
-      clearTimeout(this.noteTimer);
-      this.noteTimer = null;
-      setTimeout(() => {
-        if (!this.isBgmPlaying) this._stopWarmPad();
-      }, 850);
+      this.bgmGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+      clearTimeout(this.seqTimer);
+      this.seqTimer = null;
     }
 
     if (this.onBgmStateChange) this.onBgmStateChange(false);
   }
 
   toggleBgm() {
-    if (this.isBgmPlaying) {
-      this.stopBgm();
-    } else {
-      this.startBgm();
-    }
+    if (this.isBgmPlaying) this.stopBgm();
+    else this.startBgm();
     return this.isBgmPlaying;
   }
 
@@ -138,155 +167,133 @@ class AsvaAudioEngine {
     if (!this.isBgmPlaying) return;
 
     if (this.hasCustomBgm && this.customBgmEl) {
-      this.customBgmEl.volume = shouldDuck ? 0.12 : 0.42;
+      this.customBgmEl.volume = shouldDuck ? 0.12 : 0.4;
     } else if (this.ctx && this.bgmGain) {
       const now = this.ctx.currentTime;
       this.bgmGain.gain.cancelScheduledValues(now);
       this.bgmGain.gain.setValueAtTime(Math.max(this.bgmGain.gain.value, 0.0001), now);
-      this.bgmGain.gain.exponentialRampToValueAtTime(shouldDuck ? 0.14 : 0.55, now + 0.65);
+      this.bgmGain.gain.exponentialRampToValueAtTime(shouldDuck ? 0.15 : 0.68, now + 0.6);
     }
   }
 
-  _startWarmPad() {
-    this._stopWarmPad();
-    if (!this.ctx) return;
-
-    // Gentle Oriental drone / silk string pad
-    const freqs = this.theme === "twilight" ? [146.83, 220.0, 293.66] : [174.61, 261.63, 329.63];
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 520;
-    filter.Q.value = 0.7;
-
-    const padGain = this.ctx.createGain();
-    padGain.gain.value = 0.06;
-
-    // Slow breathing LFO
-    const lfo = this.ctx.createOscillator();
-    const lfoGain = this.ctx.createGain();
-    lfo.frequency.value = 0.09;
-    lfoGain.gain.value = 0.025;
-    lfo.connect(lfoGain);
-    lfoGain.connect(padGain.gain);
-    lfo.start();
-
-    filter.connect(padGain);
-    padGain.connect(this.bgmGain);
-
-    const oscs = freqs.map((f, idx) => {
-      const osc = this.ctx.createOscillator();
-      osc.type = idx === 0 ? "sine" : "triangle";
-      osc.frequency.value = f;
-      osc.connect(filter);
-      osc.start();
-      return osc;
-    });
-
-    this.padOscs = [...oscs, lfo];
+  // Convert MIDI note number to Hz
+  _midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  _refreshPadHarmonics() {
-    if (!this.isBgmPlaying) return;
-    this._startWarmPad();
+  /**
+   * Play one clean, velvety Felt-Piano note (zero buzz, natural acoustic decay)
+   */
+  _playFeltPianoNote(midi, velocity = 0.09, decaySec = 2.6, delayOffset = 0) {
+    if (!this.ctx || !this.bgmGain || !midi) return;
+    const start = this.ctx.currentTime + delayOffset;
+    const freq = this._midiToFreq(midi);
+
+    // Pure fundamental + very soft 2nd harmonic (warm felt hammer tone)
+    const osc1 = this.ctx.createOscillator();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(freq, start);
+
+    const osc2 = this.ctx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 2, start);
+
+    const h2Gain = this.ctx.createGain();
+    h2Gain.gain.setValueAtTime(velocity * 0.16, start);
+    h2Gain.gain.exponentialRampToValueAtTime(0.0001, start + decaySec * 0.45);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, start);
+    // Soft felt hammer attack (22ms)
+    env.gain.linearRampToValueAtTime(velocity, start + 0.022);
+    // Natural piano exponential decay
+    env.gain.exponentialRampToValueAtTime(velocity * 0.35, start + 0.45);
+    env.gain.exponentialRampToValueAtTime(0.0001, start + decaySec);
+
+    osc1.connect(env);
+    osc2.connect(h2Gain);
+    h2Gain.connect(env);
+
+    env.connect(this.bgmGain);
+    if (this.reverbSend) env.connect(this.reverbSend);
+
+    osc1.start(start);
+    osc2.start(start);
+    osc1.stop(start + decaySec + 0.08);
+    osc2.stop(start + decaySec + 0.08);
   }
 
-  _stopWarmPad() {
-    this.padOscs.forEach((o) => {
-      try { o.stop(); o.disconnect(); } catch {}
-    });
-    this.padOscs = [];
-  }
-
-  _scheduleNextNote() {
+  /**
+   * Lyrical 8-bar Felt-Piano Light Music Progression (64 BPM, 4 beats/bar)
+   * Day Mode: Sunlit C-Major / F-Lydian Pentatonic Serenity
+   * Twilight Mode: Tender A-Minor / D-Dorian Poetic Evening
+   */
+  _scheduleNextBeat() {
     if (!this.isBgmPlaying || !this.ctx) return;
 
-    // Pentatonic scales:
-    // Day Rice-Paper: F-major / C-major pentatonic airy guzheng-piano feel
-    // Soft Twilight: D-minor / A-minor poetic evening pentatonic
-    const dayScale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
-    const twilightScale = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-    const scale = this.theme === "twilight" ? twilightScale : dayScale;
+    // Each bar has: left-hand broken chord [beat0, beat1, beat2, beat3] & right-hand melody [beat0..beat3]
+    const dayProgression = [
+      { lh: [60, 67, 72, 67], rh: [76, null, 79, null] }, // Cmaj7
+      { lh: [57, 64, 69, 64], rh: [74, null, 72, null] }, // Am7
+      { lh: [53, 60, 65, 69], rh: [76, 74, 72, null] },   // Fmaj7
+      { lh: [55, 62, 67, 71], rh: [74, null, null, null] }, // G6 (gentle breath)
+      { lh: [60, 67, 71, 67], rh: [79, null, 81, 79] },   // Cmaj7
+      { lh: [57, 64, 69, 72], rh: [76, null, 74, null] }, // Am9
+      { lh: [53, 60, 64, 69], rh: [72, 74, 76, null] },   // Fmaj7
+      { lh: [55, 62, 67, 62], rh: [72, null, null, null] }  // Gsus -> resolve
+    ];
 
-    // Poetic non-repetitive melodic contour
-    const pattern = [0, 2, 4, 5, 4, 3, 2, 5, 6, 4, 2, 1, 3, 5, 7, 4];
-    const idx = pattern[this.stepIndex % pattern.length];
-    const jitter = Math.random() > 0.72 ? 1 : 0;
-    const freq = scale[Math.min(idx + jitter, scale.length - 1)];
+    const twilightProgression = [
+      { lh: [57, 64, 69, 64], rh: [76, null, 74, null] }, // Am9
+      { lh: [53, 60, 65, 69], rh: [72, null, 76, null] }, // Fmaj7
+      { lh: [60, 67, 71, 67], rh: [79, 76, 74, null] },   // Cmaj7
+      { lh: [55, 62, 67, 64], rh: [74, null, null, null] }, // G6
+      { lh: [57, 64, 67, 72], rh: [76, null, 79, 76] },   // Am7
+      { lh: [53, 60, 64, 69], rh: [74, null, 72, null] }, // Fmaj7
+      { lh: [50, 57, 62, 65], rh: [69, 72, 74, null] },   // Dm7
+      { lh: [52, 59, 64, 59], rh: [72, null, null, null] }  // Em7
+    ];
 
-    this._playSoftPluck(freq, 0.095);
+    const prog = this.theme === "twilight" ? twilightProgression : dayProgression;
+    const bar = prog[this.barIndex % prog.length];
+    const lhNote = bar.lh[this.beatIndex];
+    const rhNote = bar.rh[this.beatIndex];
 
-    // Occasional gentle harmonic overtone (like distant guzheng / piano bell)
-    if (this.stepIndex % 4 === 0) {
-      setTimeout(() => {
-        if (this.isBgmPlaying) this._playSoftPluck(freq * 1.5, 0.035);
-      }, 420);
+    // Gentle humanization (slight timing & velocity breath)
+    const humanize = Math.random() * 0.03;
+
+    if (lhNote) {
+      const lhVel = this.beatIndex === 0 ? 0.068 : 0.048;
+      this._playFeltPianoNote(lhNote, lhVel, 2.8, humanize);
     }
 
-    this.stepIndex++;
-    const nextInterval = 1900 + Math.random() * 1700; // unhurried, meditative pacing
-    this.noteTimer = setTimeout(() => this._scheduleNextNote(), nextInterval);
+    if (rhNote) {
+      const rhVel = 0.088 + Math.random() * 0.015;
+      this._playFeltPianoNote(rhNote, rhVel, 3.2, humanize + 0.02);
+    }
+
+    this.beatIndex++;
+    if (this.beatIndex >= 4) {
+      this.beatIndex = 0;
+      this.barIndex = (this.barIndex + 1) % prog.length;
+    }
+
+    // Unhurried, soothing ~64 BPM pacing with subtle rubato at phrase end
+    const baseBeatMs = this.theme === "twilight" ? 1020 : 920;
+    const phraseBreath = this.beatIndex === 0 ? 180 : 0;
+    this.seqTimer = setTimeout(() => this._scheduleNextBeat(), baseBeatMs + phraseBreath);
   }
 
-  _playSoftPluck(freq, peakGain = 0.09) {
-    if (!this.ctx || !this.bgmGain) return;
-    const now = this.ctx.currentTime;
-
-    const osc = this.ctx.createOscillator();
-    const osc2 = this.ctx.createOscillator();
-    const filter = this.ctx.createBiquadFilter();
-    const env = this.ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(freq, now);
-
-    osc2.type = "triangle";
-    osc2.frequency.setValueAtTime(freq * 2, now);
-
-    const osc2Gain = this.ctx.createGain();
-    osc2Gain.gain.value = 0.14;
-
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(1400, now);
-    filter.frequency.exponentialRampToValueAtTime(380, now + 3.2);
-
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(peakGain, now + 0.09);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-
-    osc.connect(filter);
-    osc2.connect(osc2Gain);
-    osc2Gain.connect(filter);
-    filter.connect(env);
-    env.connect(this.bgmGain);
-
-    osc.start(now);
-    osc2.start(now);
-    osc.stop(now + 4.0);
-    osc2.stop(now + 4.0);
-  }
-
-  // Subtle chime when entering a new artwork or resonating
-  playGentleChime(pitch = 523.25) {
+  // Delicate bell-like chime on gentle interactions
+  playGentleChime(midi = 76) {
     try {
       this.ensureContext();
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const env = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(pitch, now);
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.055, now + 0.04);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
-      osc.connect(env);
-      env.connect(this.masterGain);
-      osc.start(now);
-      osc.stop(now + 1.7);
+      this._playFeltPianoNote(midi > 120 ? 76 : midi, 0.075, 2.0, 0);
     } catch {}
   }
 
   // ========== Per-Artwork Voice Guide (语音说明) ==========
   async playVoiceGuide(artwork) {
-    // If clicking the same artwork while playing, toggle pause/stop
     if (this.isVoicePlaying && this.currentVoiceId === artwork.id) {
       this.stopVoiceGuide();
       return { playing: false, mode: "idle" };
@@ -298,7 +305,6 @@ class AsvaAudioEngine {
     this.isVoicePlaying = true;
     this._duckBgm(true);
 
-    // 1. Check if user uploaded a real voice recording at artwork.voiceUrl (e.g. audio/voice-01.mp3)
     let hasFile = false;
     if (this.enableCustomVoice && artwork.voiceUrl) {
       try {
@@ -327,7 +333,6 @@ class AsvaAudioEngine {
       return { playing: true, mode: "file" };
     }
 
-    // 2. Graceful poetic TTS preview via Web Speech API (if available) + timed progress
     const cleanText = `${artwork.title}，作者${artwork.artist}。${artwork.statement.replace(/\n+/g, "，")}`;
     const estDuration = Math.max(12, Math.min(60, Math.round(cleanText.length * 0.24)));
     this.simDuration = estDuration;
@@ -350,9 +355,6 @@ class AsvaAudioEngine {
         utter.onend = () => {
           if (this.currentVoiceId === artwork.id) this.stopVoiceGuide();
         };
-        utter.onerror = () => {
-          // Keep timed gentle preview running if browser lacks local TTS voices
-        };
         window.speechSynthesis.speak(utter);
         ttsStarted = true;
       } catch {
@@ -361,17 +363,13 @@ class AsvaAudioEngine {
     }
 
     this.voiceMode = ttsStarted ? "tts" : "sim";
-    this.playGentleChime(587.33);
+    this.playGentleChime(79);
 
     this.simTimer = setInterval(() => {
       this.simElapsed += 0.2;
       const pct = Math.min(1, this.simElapsed / this.simDuration);
-      if (this.onVoiceProgress) {
-        this.onVoiceProgress(pct, this.simElapsed, this.simDuration);
-      }
-      if (pct >= 1) {
-        this.stopVoiceGuide();
-      }
+      if (this.onVoiceProgress) this.onVoiceProgress(pct, this.simElapsed, this.simDuration);
+      if (pct >= 1) this.stopVoiceGuide();
     }, 200);
 
     if (this.onVoiceStateChange) this.onVoiceStateChange(true, this.voiceMode, artwork.id);
