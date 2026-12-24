@@ -126,7 +126,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "22",
-      "image": "assets/work-22.jpg",
+      "image": "assets/work-22.jpg?v=6",
       "title": "甜蜜的谎言",
       "artist": "可可",
       "medium": "布面丙烯",
