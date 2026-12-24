@@ -1341,10 +1341,15 @@ button {
   }
 
   .ai-bar-btn {
-    padding: 7px 12px;
-    font-size: 12px;
-    gap: 6px;
+    height: 28px;
+    padding: 0 11px;
+    font-size: 11px;
+    gap: 5px;
     letter-spacing: 0.04em;
+    background: var(--surface-card);
+    border: 1px solid var(--line);
+    box-shadow: none;
+    color: var(--ink-soft);
   }
 
   .dock-mini-pills {
