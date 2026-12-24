@@ -180,6 +180,11 @@
     }
 
     state.activeIndex = idx;
+    const thumbImg = $("panelThumbImg");
+    if (thumbImg) {
+      thumbImg.src = work.image;
+      thumbImg.alt = `${work.title} — ${work.artist}`;
+    }
     placardNum.textContent = `NO. ${work.id} · ${String(idx + 1).padStart(2, "0")}/${DATA.artworks.length}`;
     placardMedium.textContent = work.medium === "AI" ? "AI 共创" : work.medium;
     placardTitle.textContent = work.title;
@@ -502,6 +507,7 @@
     gallery3d.walkToArtwork(next);
   });
   $("zoomArtBtn").addEventListener("click", openLightbox);
+  $("panelThumbBtn")?.addEventListener("click", openLightbox);
 
   voicePlayBtn.addEventListener("click", () => {
     const work = DATA.artworks[state.activeIndex];

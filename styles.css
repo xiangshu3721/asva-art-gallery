@@ -483,20 +483,87 @@ button {
   font-size: 13px;
 }
 
+.panel-hero-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.panel-thumb-btn {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 8px 20px -10px rgba(48, 34, 24, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 0.25s var(--ease), border-color 0.25s;
+}
+
+.panel-thumb-btn:hover {
+  transform: scale(1.03);
+  border-color: var(--seal);
+}
+
+.panel-thumb-btn img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+  display: block;
+}
+
+.panel-thumb-zoom {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(34, 26, 24, 0.72);
+  color: #fff9f5;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+.panel-hero-meta {
+  flex: 1;
+  min-width: 0;
+}
+
 .placard-title {
-  margin-top: 10px;
+  margin-top: 0;
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 400;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
+  line-height: 1.25;
 }
 
 .placard-artist-row {
   margin-top: 6px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: 13px;
+}
+
+.panel-thumb-hint {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
 }
 
 .placard-artist {
