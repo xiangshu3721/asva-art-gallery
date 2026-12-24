@@ -115,7 +115,7 @@
     <div class="placard-statement-wrap" id="statementWrap">
       <div class="placard-statement" id="placardStatement"></div>
       <div class="ai-note-box">
-        <div class="ai-note-title">✳ ASVA 诗意策展导读</div>
+        <div class="ai-note-title"><span class="star-mark" aria-hidden="true">✦</span> ASVA 诗意策展导读</div>
         <div id="placardAiNote"></div>
       </div>
     </div>
@@ -176,7 +176,9 @@
     <!-- 中下：AI 诗意伴读条 + 空间操作微提示 -->
     <div class="dock-center-cluster">
       <button class="ai-bar-btn" id="openAiBtn">
-        <span>✳ AI 诗意伴读 · 情绪寻画</span>
+        <span class="star-mark" aria-hidden="true">✦</span>
+        <span class="ai-bar-label-desktop">AI 诗意伴读 · 情绪寻画</span>
+        <span class="ai-bar-label-mobile">AI 寻画</span>
         <svg class="silk-sine-svg" viewBox="0 0 80 20" aria-hidden="true">
           <path d="M2 10 Q 12 2, 22 10 T 42 10 T 62 10 T 78 10" />
         </svg>
@@ -187,8 +189,8 @@
     <!-- 右下：ASVA 微信艺术社群花笺二维码 -->
     <button class="wechat-mini-card" id="openWechatBtn" aria-label="打开 ASVA 微信艺术社群二维码">
       <div class="wechat-mini-text">
-        <span class="wechat-mini-title">ASVA 微信艺术社群</span>
-        <span class="wechat-mini-sub">扫码入群 · 领取电子画册</span>
+        <span class="wechat-mini-title">微信社群</span>
+        <span class="wechat-mini-sub">扫码入群 · 领电子画册</span>
       </div>
       <div class="wechat-mini-qr" id="miniQrBox"></div>
     </button>
@@ -198,7 +200,7 @@
   <div class="modal-backdrop" id="aiBackdrop"></div>
   <aside class="ai-drawer" id="aiDrawer" aria-label="AI 诗意策展人">
     <div class="drawer-head">
-      <h3>✳ ASVA AI 诗意伴读</h3>
+      <h3><span class="star-mark" aria-hidden="true">✦</span> ASVA AI 诗意伴读</h3>
       <button class="pill-btn" id="closeAiBtn">关闭</button>
     </div>
     <div class="drawer-body" id="aiChatBody">

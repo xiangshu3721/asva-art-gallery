@@ -1207,44 +1207,214 @@ button {
   transition: transform 0.25s var(--ease);
 }
 
+.star-mark {
+  color: var(--seal);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.ai-bar-btn,
+.wechat-mini-title {
+  white-space: nowrap;
+}
+
+.ai-bar-label-mobile {
+  display: none;
+}
+
 /* ================= Mobile / WeChat Responsive ================= */
 @media (max-width: 900px) {
   .topbar {
-    top: 10px;
+    top: calc(8px + env(safe-area-inset-top, 0px));
     left: 10px;
     right: 10px;
-    height: 50px;
-    padding: 0 12px;
+    height: 48px;
+    padding: 0 10px;
+    gap: 6px;
   }
-  .act-nav,
-  .walk-micro-tip,
-  .silk-sine-svg,
-  .wechat-mini-sub {
+
+  .seal-stamp--sm {
+    width: 28px;
+    height: 28px;
+    font-size: 9px;
+  }
+
+  .brand-wrap {
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .brand-name {
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-controls {
+    gap: 5px;
+  }
+
+  .pill-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .theme-opt {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  #bgmLabel {
     display: none;
   }
+
+  #bgmToggleBtn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* Scrollable 5-room quick jump pill bar right below topbar on mobile */
+  .act-nav {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top, 0px));
+    left: 10px;
+    right: 10px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    background: var(--surface);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    gap: 4px;
+  }
+
+  .act-tab {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .walk-micro-tip,
+  .silk-sine-svg,
+  .wechat-mini-sub,
+  .ai-bar-label-desktop {
+    display: none;
+  }
+
+  .ai-bar-label-mobile {
+    display: inline;
+  }
+
+  /* Clean 2-row Mobile Spatial HUD Dock (zero horizontal squishing!) */
   .bottom-dock {
     left: 10px;
     right: 10px;
-    bottom: 10px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 10px 8px;
+    align-items: end;
   }
-  .dpad {
-    grid-template-columns: repeat(3, 26px);
-    grid-template-rows: repeat(2, 26px);
+
+  .dock-left-cluster {
+    display: contents;
   }
+
+  /* Row 1: AI 寻画 + 自动导览 + AR 视角 in one neat horizontal strip */
+  .dock-center-cluster {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    align-items: flex-start;
+  }
+
   .ai-bar-btn {
-    padding: 8px 13px;
+    padding: 7px 12px;
     font-size: 12px;
+    gap: 6px;
+    letter-spacing: 0.04em;
   }
+
+  .dock-mini-pills {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    flex-direction: row;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  /* Row 2: D-Pad bottom-left, WeChat Community QR bottom-right */
+  .dpad {
+    grid-column: 1 / 2;
+    grid-row: 2;
+    grid-template-columns: repeat(3, 28px);
+    grid-template-rows: repeat(2, 28px);
+    padding: 5px;
+    justify-self: start;
+  }
+
+  .wechat-mini-card {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-self: end;
+    padding: 6px 8px 6px 12px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .wechat-mini-title {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .wechat-mini-qr {
+    width: 36px;
+    height: 36px;
+    padding: 2px;
+  }
+
+  .ar-proximity-bar {
+    bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 28px);
+    display: flex;
+    justify-content: center;
+  }
+
+  .ar-proximity-btn {
+    padding: 8px 14px;
+    font-size: 12px;
+    max-width: 100%;
+  }
+
+  .prologue-inner {
+    padding: 28px 20px 24px;
+  }
+
   .artwork-panel {
     top: auto;
     left: 10px;
     right: 10px;
-    bottom: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     width: auto;
-    max-height: 62vh;
+    max-height: 64vh;
+    padding: 18px 18px 14px;
     transform: translateY(calc(100% + 24px));
   }
+
   .artwork-panel.is-open {
     transform: translateY(0);
   }
 }
+

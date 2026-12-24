@@ -91,9 +91,10 @@ class AsvaGallery3D {
     this.renderer.toneMappingExposure = 1.05;
     this.container.appendChild(this.renderer.domElement);
 
+    const aspect = this.container.clientWidth / this.container.clientHeight;
     this.camera = new THREE.PerspectiveCamera(
-      58,
-      this.container.clientWidth / this.container.clientHeight,
+      aspect < 0.85 ? 72 : 58,
+      aspect,
       0.1,
       140
     );
@@ -908,7 +909,9 @@ class AsvaGallery3D {
 
     window.addEventListener("resize", () => {
       if (!this.container.clientWidth) return;
-      this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
+      const aspect = this.container.clientWidth / this.container.clientHeight;
+      this.camera.fov = aspect < 0.85 ? 72 : 58;
+      this.camera.aspect = aspect;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     });
