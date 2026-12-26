@@ -482,8 +482,8 @@
     prologue.classList.add("is-hidden");
     audio.startBgm();
     audio.playGentleChime(523.25);
-    // Gentle welcoming forward glide into Act I entrance
-    setTimeout(() => gallery3d.jumpToAct(1), 250);
+    // Stay in Atrium (序厅) with a gentle welcoming step forward
+    setTimeout(() => gallery3d.jumpToAct(0), 180);
   });
 
   bgmToggleBtn.addEventListener("click", () => audio.toggleBgm());
