@@ -91,13 +91,24 @@
       state.nearbyIndex = idx;
       if (idx >= 0 && !artworkPanel.classList.contains("is-open")) {
         const w = DATA.artworks[idx];
-        arProximityText.textContent = `驻足 NO.${w.id}《${w.title}》 · 点击查看介绍与语音说明`;
+        arProximityText.textContent = `NO.${w.id}《${w.title}》 · 点击与作者互动`;
         arProximityBar.classList.add("is-visible");
       } else {
         arProximityBar.classList.remove("is-visible");
       }
     },
-    onSelectArtwork: (idx) => {
+    onFocusArtwork: (idx) => {
+      // 纯净观画模式：不主动弹出底部弹窗，仅定位到画前，点击墙面纸贴「与作者互动」或轻提示条再打开
+      state.activeIndex = idx;
+      state.nearbyIndex = idx;
+      closeArtworkPanel();
+      const w = DATA.artworks[idx];
+      if (w) {
+        arProximityText.textContent = `正在赏画 《${w.title}》 · 点击与作者互动`;
+        arProximityBar.classList.add("is-visible");
+      }
+    },
+    onOpenArtworkDialog: (idx) => {
       openArtworkPanel(idx);
     },
     onAutoTourStop: () => {
@@ -106,24 +117,8 @@
     onOpenWechat: () => openWechatModal()
   });
 
-  // ========== 2. Theme System (Day Rice-Paper <-> Soft Twilight) ==========
-  function setTheme(theme) {
-    state.theme = theme === "twilight" ? "twilight" : "day";
-    document.documentElement.setAttribute("data-theme", state.theme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", state.theme === "twilight" ? "#261f28" : "#f3ece1");
-
-    document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.setTheme === state.theme);
-    });
-
-    gallery3d.setTheme(state.theme);
-    audio.setTheme(state.theme);
-  }
-
-  document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-    btn.addEventListener("click", () => setTheme(btn.dataset.setTheme));
-  });
+  // 固定温暖日间宣纸模式（已取消黑夜模式）
+  document.documentElement.setAttribute("data-theme", "day");
 
   // ========== 3. Room / Act Navigation ==========
   function buildActNav() {
@@ -494,17 +489,18 @@
   $("backToSpatialBtn").addEventListener("click", closeOverview);
 
   arProximityBtn.addEventListener("click", () => {
-    if (state.nearbyIndex >= 0) gallery3d.walkToArtwork(state.nearbyIndex);
+    const targetIdx = state.nearbyIndex >= 0 ? state.nearbyIndex : state.activeIndex;
+    if (targetIdx >= 0) gallery3d.walkToArtwork(targetIdx, true);
   });
 
   $("closeArtworkPanelBtn").addEventListener("click", closeArtworkPanel);
   $("prevArtBtn").addEventListener("click", () => {
     const prev = (state.activeIndex - 1 + DATA.artworks.length) % DATA.artworks.length;
-    gallery3d.walkToArtwork(prev);
+    gallery3d.walkToArtwork(prev, true);
   });
   $("nextArtBtn").addEventListener("click", () => {
     const next = (state.activeIndex + 1) % DATA.artworks.length;
-    gallery3d.walkToArtwork(next);
+    gallery3d.walkToArtwork(next, true);
   });
   $("zoomArtBtn").addEventListener("click", openLightbox);
   $("panelThumbBtn")?.addEventListener("click", openLightbox);

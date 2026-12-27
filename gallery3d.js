@@ -18,9 +18,9 @@ class AsvaGallery3D {
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
 
-    // Camera / First-Person State
+    // Camera / First-Person State (spawns comfortably back in Atrium)
     this.eyeHeight = 1.68;
-    this.pos = new THREE.Vector3(0, this.eyeHeight, 10.2);
+    this.pos = new THREE.Vector3(0, this.eyeHeight, 13.8);
     this.targetPos = this.pos.clone();
     this.yaw = 0; // 0 looks toward -Z
     this.pitch = 0;
@@ -41,18 +41,17 @@ class AsvaGallery3D {
 
     // Scene Collections
     this.artworkMeshes = [];
-    this.artworkSpots = []; // { work, index, viewPos, viewYaw, mesh }
+    this.artworkSpots = []; // { work, index, viewPos, viewYaw, wallPos }
     this.floorMesh = null;
     this.reticleGroup = null;
+    this.floorWaypoints = [];
     this.silkCurtains = [];
-    this.floatingMotes = null;
     this.waveSculpture = null;
     this.wallMaterials = [];
     this.trimMaterials = [];
     this.floorMaterial = null;
     this.ceilingMaterial = null;
     this.pondMaterial = null;
-    this.skyBackdropMat = null;
     this.lanternMats = [];
     this.spotlightHalos = [];
     this.ambientLight = null;
@@ -76,7 +75,7 @@ class AsvaGallery3D {
     this._buildArtworks();
     this._buildFinaleSculpture();
     this._buildFloorReticle();
-    this._buildAmbientParticles();
+    this._buildFloorWaypoints();
     this._bindEvents();
     this.setTheme("day");
     this._animate();
@@ -272,9 +271,9 @@ class AsvaGallery3D {
   _buildArchitecture() {
     const H = 4.8;
     const W = 12; // x: -6 to +6
-    const zStart = 12;
+    const zStart = 15.5;
     const zEnd = -84;
-    const totalLen = zStart - zEnd; // 96m
+    const totalLen = zStart - zEnd; // 99.5m
     const centerZ = (zStart + zEnd) / 2;
 
     const paperTex = this._makePaperTexture("#f5efe6", 0.04);
@@ -411,22 +410,26 @@ class AsvaGallery3D {
     this.scene.add(endWall);
 
     // ===== Entrance Feature Partition Wall at z = +2.5 =====
-    const introWall = new THREE.Mesh(new THREE.BoxGeometry(4.4, H - 0.4, 0.35), wallMat);
-    introWall.position.set(0, (H - 0.4) / 2, 2.5);
+    const introWall = new THREE.Mesh(new THREE.BoxGeometry(5.2, H - 0.35, 0.35), wallMat);
+    introWall.position.set(0, (H - 0.35) / 2, 2.5);
     this.scene.add(introWall);
 
     const introTex = this._makeWallTextTexture([
-      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命", y: 108, font: '400 24px "Songti SC", serif', color: "#b33d2e" },
-      { text: "嘘｜她声与共振", y: 208, font: '400 72px "Songti SC", serif', color: "#2c2421" },
-      { text: "小调，亦是发声", y: 294, font: '400 32px "Songti SC", serif', color: "#7a6a60" },
-      { text: "一声轻“嘘”，不是沉默，是邀你放轻脚步，安静倾听", y: 368, font: '400 24px "Songti SC", serif', color: "#8c7a6b" },
-      { text: "愿你在这些画面里，遇见他人，也照见自己", y: 422, font: '400 22px "Songti SC", serif', color: "#b89867" }
-    ]);
+      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命", y: 84, font: '400 26px "Songti SC", serif', color: "#b33d2e" },
+      { text: "嘘｜她声与共振", y: 176, font: '400 78px "Songti SC", serif', color: "#2c2421" },
+      { text: "小调，亦是发声", y: 256, font: '400 34px "Songti SC", serif', color: "#7a6a60" },
+      { text: "我们并非没有力量，只是它常被“懂事、付出、忍耐”所遮蔽。", y: 344, font: '400 26px "Songti SC", serif', color: "#4d413b" },
+      { text: "这次画展不控诉、不对立，借由丙烯、手绘与 AI，", y: 396, font: '400 26px "Songti SC", serif', color: "#4d413b" },
+      { text: "把被压低的声音、被忽略的愿望和被搁置的自我画出来。", y: 448, font: '400 26px "Songti SC", serif', color: "#4d413b" },
+      { text: "在这里，柔软与锋利、脆弱与倔强，都被允许如实呈现。", y: 500, font: '400 26px "Songti SC", serif', color: "#4d413b" },
+      { text: "一声轻“嘘”，不是沉默，是邀你放轻脚步，听见一个个“她”的小调。", y: 572, font: '400 26px "Songti SC", serif', color: "#7d5d46" },
+      { text: "愿你在这些画面里，遇见他人，也照见自己。", y: 632, font: '400 28px "Songti SC", serif', color: "#b33d2e" }
+    ], { width: 1280, height: 720 });
     const introSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.1, 2.05),
+      new THREE.PlaneGeometry(4.85, 2.72),
       new THREE.MeshBasicMaterial({ map: introTex, transparent: true })
     );
-    introSign.position.set(0, 2.35, 2.69);
+    introSign.position.set(0, 2.38, 2.69);
     this.scene.add(introSign);
 
     // ===== Inter-Room Oriental Moon-Gate Portal Dividers =====
@@ -510,6 +513,21 @@ class AsvaGallery3D {
       roughness: 0.52,
       metalness: 0.08
     });
+    const redLacquerMat = new THREE.MeshStandardMaterial({
+      color: 0xa82e24,
+      roughness: 0.36,
+      metalness: 0.1
+    });
+    const cognacLeatherMat = new THREE.MeshStandardMaterial({
+      color: 0x6f3b23,
+      roughness: 0.48,
+      metalness: 0.06
+    });
+    const boucleMat = new THREE.MeshStandardMaterial({
+      color: 0xede5d8,
+      roughness: 0.92,
+      metalness: 0.0
+    });
     const rawTimberMat = new THREE.MeshStandardMaterial({
       color: 0x8f5b34,
       roughness: 0.72,
@@ -522,6 +540,18 @@ class AsvaGallery3D {
       roughness: 0.08,
       metalness: 0.05
     });
+    const smokedGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2d2926,
+      transparent: true,
+      opacity: 0.68,
+      roughness: 0.1,
+      metalness: 0.12
+    });
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xc8c5be,
+      roughness: 0.22,
+      metalness: 0.82
+    });
     const ceramicMat = new THREE.MeshStandardMaterial({
       color: 0xece4d8,
       roughness: 0.65
@@ -533,26 +563,22 @@ class AsvaGallery3D {
       this.scene.add(rug);
     };
 
-    // Helper: Architectural Matte Black Timber Bench-Sofa (reference left)
+    // Helper: Architectural Matte Black Timber Bench-Sofa
     const addBlackArchSofa = (x, z, rotY = 0) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
       g.rotation.y = rotY;
-      // Seat deck
       const seat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 2.25), blackWoodMat);
       seat.position.set(0, 0.42, 0);
       g.add(seat);
-      // Low architectural backrest
       const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.46, 2.25), blackWoodMat);
       back.position.set(-0.32, 0.62, 0);
       g.add(back);
-      // Chunky architectural end panels / armrests
       [-1.06, 1.06].forEach((ez) => {
         const end = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.78, 0.14), blackWoodMat);
         end.position.set(0, 0.39, ez);
         g.add(end);
       });
-      // Center support legs
       [-0.36, 0.36].forEach((cz) => {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), blackWoodMat);
         leg.position.set(0.28, 0.18, cz);
@@ -561,98 +587,183 @@ class AsvaGallery3D {
       this.scene.add(g);
     };
 
-    // Helper: Sculptural Black Slatted Lounge Chair (reference right)
-    const addSlattedLoungeChair = (x, z, rotY = 0) => {
+    // Helper: Sculptural Slatted Lounge Chair (supports vermilion red or matte black)
+    const addSlattedLoungeChair = (x, z, rotY = 0, mat = blackWoodMat) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
       g.rotation.y = rotY;
-      // Reclined slatted seat + tall angled backrest
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.045, 0.72), blackWoodMat);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.045, 0.72), mat);
       seat.position.set(0, 0.36, 0);
       seat.rotation.z = 0.16;
       g.add(seat);
 
-      // Tall reclined slatted backrest (6 vertical slats)
       const backGroup = new THREE.Group();
       backGroup.position.set(0.28, 0.36, 0);
       backGroup.rotation.z = -0.34;
       for (let i = 0; i < 6; i++) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.88, 0.045), blackWoodMat);
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.88, 0.045), mat);
         slat.position.set(0, 0.44, -0.3 + i * 0.12);
         backGroup.add(slat);
       }
-      const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.72), blackWoodMat);
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.72), mat);
       topRail.position.set(0, 0.86, 0);
       backGroup.add(topRail);
       g.add(backGroup);
 
-      // Swept rear & front timber legs + slim armrests
       [-0.34, 0.34].forEach((lz) => {
-        const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.48, 0.045), blackWoodMat);
+        const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.48, 0.045), mat);
         frontLeg.position.set(-0.28, 0.24, lz);
         g.add(frontLeg);
-        const rearLeg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.76, 0.045), blackWoodMat);
+        const rearLeg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.76, 0.045), mat);
         rearLeg.position.set(0.46, 0.22, lz);
         rearLeg.rotation.z = 0.72;
         g.add(rearLeg);
-        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.035, 0.045), blackWoodMat);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.035, 0.045), mat);
         arm.position.set(0.05, 0.52, lz);
         g.add(arm);
       });
       this.scene.add(g);
     };
 
-    // Helper: Raw-Timber & Thick Glass Low Coffee Table (reference center)
+    // Helper: Plush Low-Slung Cognac Leather Togo Lounge Sofa (inspired by reference photo)
+    const addTogoLeatherSofa = (x, z, rotY = 0) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+
+      // Sculpted low quilted base
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.24, 0.96), cognacLeatherMat);
+      base.position.set(0, 0.13, 0);
+      g.add(base);
+
+      // Three rounded horizontal seat bolsters for plush Togo silhouette
+      [-0.28, 0.0, 0.28].forEach((sz, idx) => {
+        const bolster = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.13, 0.13, 0.9, 14),
+          cognacLeatherMat
+        );
+        bolster.rotation.z = Math.PI / 2;
+        bolster.position.set(0, 0.28 - idx * 0.02, sz);
+        g.add(bolster);
+      });
+
+      // Reclined quilted backrest with curved pillowy ribs
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.56, 0.28), cognacLeatherMat);
+      back.position.set(0, 0.48, -0.34);
+      back.rotation.x = -0.36;
+      g.add(back);
+
+      [0.36, 0.55, 0.71].forEach((by, idx) => {
+        const rib = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.115, 0.115, 0.88, 14),
+          cognacLeatherMat
+        );
+        rib.rotation.z = Math.PI / 2;
+        rib.position.set(0, by, -0.25 - idx * 0.08);
+        g.add(rib);
+      });
+
+      this.scene.add(g);
+    };
+
+    // Helper: Sleek Low Smoked-Glass & Chrome Coffee Table with Red Art Book (inspired by reference photo)
+    const addSmokedGlassTable = (x, z) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.025, 0.92), smokedGlassMat);
+      top.position.set(0, 0.29, 0);
+      g.add(top);
+
+      // Minimalist chrome sled frame
+      [-0.36, 0.36].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.28, 0.78), chromeMat);
+        leg.position.set(lx, 0.14, 0);
+        g.add(leg);
+      });
+
+      // Red art catalog book accent on the smoked glass
+      const book = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.032, 0.31), redLacquerMat);
+      book.position.set(0.12, 0.318, -0.06);
+      book.rotation.y = 0.22;
+      g.add(book);
+      this.scene.add(g);
+    };
+
+    // Helper: Soft Warm Cream Bouclé 2-Seater Gallery Sofa
+    const addBoucleSofa = (x, z, rotY = 0) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      // Plinth base
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.1, 0.86), rawTimberMat);
+      plinth.position.set(0, 0.05, 0);
+      g.add(plinth);
+      // Thick plush seat cushion
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.28, 0.84), boucleMat);
+      seat.position.set(0, 0.24, 0.02);
+      g.add(seat);
+      // Soft rounded backrest
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.44, 0.22), boucleMat);
+      back.position.set(0, 0.56, -0.3);
+      g.add(back);
+      // Rounded armrests
+      [-0.86, 0.86].forEach((ax) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.36, 0.84), boucleMat);
+        arm.position.set(ax, 0.44, 0.02);
+        g.add(arm);
+      });
+      // Accent vermilion throw pillow
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.12), redLacquerMat);
+      pillow.position.set(-0.56, 0.52, -0.1);
+      pillow.rotation.set(-0.18, 0.24, 0.08);
+      g.add(pillow);
+      this.scene.add(g);
+    };
+
+    // Helper: Raw-Timber & Thick Glass Low Coffee Table
     const addTimberGlassTable = (x, z) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
-      // Two sculptural raw timber block supports
       [-0.52, 0.48].forEach((tz, i) => {
         const block = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.46), rawTimberMat);
         block.position.set(i === 0 ? -0.04 : 0.04, 0.18, tz);
         block.rotation.y = i === 0 ? 0.08 : -0.06;
         g.add(block);
       });
-      // Thick beveled glass slab top
       const top = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.03, 1.72), glassTopMat);
       top.position.set(0, 0.375, 0);
       g.add(top);
-      // Minimal ceramic tea vessel accent
       const vessel = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 0.14, 16), ceramicMat);
       vessel.position.set(0.04, 0.46, -0.15);
       g.add(vessel);
       this.scene.add(g);
     };
 
-    // 1. Room 1 (z = -8): Quiet restrained viewing bench + woven rug
-    addRug(0, -8.0, 2.8, 3.2);
-    const r1Bench = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.07, 2.1), blackWoodMat);
-    r1Bench.position.set(0, 0.43, -8.0);
-    this.scene.add(r1Bench);
-    [-0.86, 0.86].forEach((lz) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.1), blackWoodMat);
-      leg.position.set(0, 0.21, -8.0 + lz);
-      this.scene.add(leg);
-    });
+    // 1. Room 1 (z = -8.5): Cognac Togo Leather Lounge Pair + Smoked Glass Coffee Table (angled conversationally)
+    addRug(0, -8.5, 3.6, 3.4);
+    addTogoLeatherSofa(-1.12, -7.85, 0.62);
+    addSmokedGlassTable(0.02, -8.55);
+    addTogoLeatherSofa(1.08, -9.15, -2.38);
 
-    // 2. Room 2 (z = -30): Signature Collector Salon Island (directly inspired by reference photos!)
+    // 2. Room 2 (z = -30): Collector Salon Island with Signature Vermilion Red Lounge Chair!
     addRug(0, -30.0, 4.3, 4.6);
-    addBlackArchSofa(-1.38, -30.0, 0);
+    addBlackArchSofa(-1.38, -30.0, 0.08);
     addTimberGlassTable(0.02, -30.0);
-    addSlattedLoungeChair(1.42, -30.0, 0);
-    // Small sculptural black wood pedestal accent at rug corner
+    // Striking vermilion red sculptural chair angled organically toward the salon table
+    addSlattedLoungeChair(1.42, -29.8, -0.42, redLacquerMat);
     const totem = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.22), blackWoodMat);
-    totem.position.set(1.15, 0.34, -31.5);
+    totem.position.set(1.15, 0.34, -31.55);
     this.scene.add(totem);
 
-    // 3. Room 3 (z = -53): Restrained lone slatted lounge chair + ceramic pedestal on woven rug
-    addRug(0, -53.0, 2.8, 2.8);
-    addSlattedLoungeChair(0.25, -53.0, -0.35);
+    // 3. Room 3 (z = -53): Warm Cream Bouclé Sofa + Angled Matte Black Lounge Chair + Ceramic Accent
+    addRug(0, -53.0, 4.0, 3.6);
+    addBoucleSofa(-0.55, -53.8, 0.22);
+    addSlattedLoungeChair(1.18, -52.2, 2.38, blackWoodMat);
     const sideBlock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.32), rawTimberMat);
-    sideBlock.position.set(-0.75, 0.23, -53.4);
+    sideBlock.position.set(-1.35, 0.23, -52.3);
     this.scene.add(sideBlock);
     const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 0.22, 16), ceramicMat);
-    vase.position.set(-0.75, 0.57, -53.4);
+    vase.position.set(-1.35, 0.57, -52.3);
     this.scene.add(vase);
   }
 
@@ -840,24 +951,19 @@ class AsvaGallery3D {
       const artMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.02 });
       const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(defaultW, defaultH), artMat);
       artMesh.position.z = 0.075;
-      artMesh.userData = { workIndex: globalIdx, workId: work.id };
+      artMesh.userData = { workIndex: globalIdx, workId: work.id, isArtCanvas: true };
       group.add(artMesh);
       this.artworkMeshes.push(artMesh);
 
-      // Museum Wall Placard right beside the painting (每幅画旁边的实体墙面展签!)
-      const placardTex = this._makeWallTextTexture([
-        { text: `NO. ${work.id}  ·  ${work.medium === "AI" ? "AI 共创" : work.medium}`, y: 68, font: '400 22px sans-serif', color: "#9b8e84" },
-        { text: `《${work.title}》`, y: 145, font: '400 42px "Songti SC", serif', color: "#2c2421" },
-        { text: `${work.artist}${work.size ? "  ·  " + work.size : ""}`, y: 215, font: '400 26px "Songti SC", serif', color: "#b33d2e" },
-        { text: "点击画作 · 展开完整介绍与语音说明", y: 288, font: '400 20px sans-serif', color: "#8c7b6e" }
-      ], { width: 512, height: 340, bg: "#fcf9f3", border: "#d8c7af" });
+      // Museum Wall Placard right beside the painting (墙面纸贴，含「与作者互动」点击入口)
+      const placardTex = this._makePlacardTexture(work);
 
       const placardMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.76, 0.5),
+        new THREE.PlaneGeometry(0.82, 0.54),
         new THREE.MeshBasicMaterial({ map: placardTex })
       );
-      placardMesh.position.set(defaultW / 2 + 0.54, -0.35, 0.02);
-      placardMesh.userData = { workIndex: globalIdx, workId: work.id };
+      placardMesh.position.set(defaultW / 2 + 0.56, -0.32, 0.02);
+      placardMesh.userData = { workIndex: globalIdx, workId: work.id, isPlacard: true };
       group.add(placardMesh);
       this.artworkMeshes.push(placardMesh);
 
@@ -975,109 +1081,206 @@ class AsvaGallery3D {
     this.scene.add(this.reticleGroup);
   }
 
-  // Subtle floating dawn petals / twilight golden motes inside the 3D gallery
-  _buildAmbientParticles() {
-    const count = 180;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 11;
-      positions[i * 3 + 1] = 0.5 + Math.random() * 4.0;
-      positions[i * 3 + 2] = 10 - Math.random() * 92;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0xe3b6ad,
-      size: 0.055,
-      transparent: true,
-      opacity: 0.55
-    });
-    this.floatingMotes = new THREE.Points(geo, mat);
-    this.scene.add(this.floatingMotes);
+  // Wall paper placard texture with clear vermilion '与作者互动' button
+  _makePlacardTexture(work) {
+    const W = 540, H = 360;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    // Warm rice-paper card background
+    ctx.fillStyle = "#fcf9f3";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#d8c7af";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(10, 10, W - 20, H - 20);
+
+    // Subtle top metadata
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#9b8e84";
+    ctx.font = '400 22px sans-serif';
+    ctx.fillText(`NO. ${work.id}  ·  ${work.medium === "AI" ? "AI 共创" : work.medium}`, W / 2, 62);
+
+    // Title
+    ctx.fillStyle = "#2c2421";
+    ctx.font = '400 42px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText(`《${work.title}》`, W / 2, 134);
+
+    // Artist & size
+    ctx.fillStyle = "#7b6557";
+    ctx.font = '400 25px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText(`${work.artist}${work.size ? "  ·  " + work.size : ""}`, W / 2, 198);
+
+    // Crisp vermilion pill button: 「 与作者互动 」
+    const btnW = 290, btnH = 62;
+    const bx = (W - btnW) / 2, by = 250, r = 31;
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by);
+    ctx.lineTo(bx + btnW - r, by);
+    ctx.quadraticCurveTo(bx + btnW, by, bx + btnW, by + r);
+    ctx.lineTo(bx + btnW, by + btnH - r);
+    ctx.quadraticCurveTo(bx + btnW, by + btnH, bx + btnW - r, by + btnH);
+    ctx.lineTo(bx + r, by + btnH);
+    ctx.quadraticCurveTo(bx, by + btnH, bx, by + btnH - r);
+    ctx.lineTo(bx, by + r);
+    ctx.quadraticCurveTo(bx, by, bx + r, by);
+    ctx.closePath();
+    ctx.fillStyle = "#b33d2e";
+    ctx.fill();
+
+    ctx.fillStyle = "#fffaf4";
+    ctx.font = '500 27px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText("与作者互动  ›", W / 2, by + btnH / 2 + 1);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
   }
 
-  // ========== Real-Time Day Rice-Paper <-> Soft Twilight Lighting ==========
-  setTheme(theme) {
-    this.theme = theme === "twilight" ? "twilight" : "day";
-    const isTwilight = this.theme === "twilight";
+  // Visible, gently pulsing floor guide circles along the walkable gallery path (for mobile & desktop tap-to-walk)
+  _buildFloorWaypoints() {
+    this.floorWaypoints = [];
+    this.floorWaypointHits = [];
 
-    // Atmosphere & Fog
-    const bgHex = isTwilight ? 0x261f28 : 0xf3ece1;
+    // Placed on open oak wood floor avoiding furniture islands
+    const coords = [
+      [0, 9.8],
+      [-3.3, 4.4],
+      [3.3, 4.4],
+      [-3.2, -1.6],
+      [3.2, -1.6],
+      [-3.0, -8.5],
+      [3.0, -8.5],
+      [0, -15.0],
+      [0, -21.8],
+      [-3.2, -30.0],
+      [3.2, -30.0],
+      [0, -39.0],
+      [0, -45.5],
+      [-3.2, -53.0],
+      [3.2, -53.0],
+      [0, -61.0],
+      [0, -68.2],
+      [0, -77.6]
+    ];
+
+    const outerGeo = new THREE.RingGeometry(0.24, 0.30, 32);
+    const innerGeo = new THREE.CircleGeometry(0.11, 24);
+    const hitGeo = new THREE.CircleGeometry(0.55, 16);
+
+    coords.forEach(([x, z], i) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0.022, z);
+
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.78,
+        side: THREE.DoubleSide
+      });
+      const outerRing = new THREE.Mesh(outerGeo, outerMat);
+      outerRing.rotation.x = -Math.PI / 2;
+
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0xb33d2e,
+        transparent: true,
+        opacity: 0.62,
+        side: THREE.DoubleSide
+      });
+      const innerDot = new THREE.Mesh(innerGeo, innerMat);
+      innerDot.rotation.x = -Math.PI / 2;
+      innerDot.position.y = 0.002;
+
+      // Invisible generous touch target for mobile tap accuracy
+      const hitMesh = new THREE.Mesh(
+        hitGeo,
+        new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+      );
+      hitMesh.rotation.x = -Math.PI / 2;
+      hitMesh.position.y = 0.005;
+      hitMesh.userData = { isWaypoint: true, targetX: x, targetZ: z };
+
+      g.add(outerRing, innerDot, hitMesh);
+      g.userData = { phase: i * 0.65, outerRing, outerMat };
+      this.scene.add(g);
+      this.floorWaypoints.push(g);
+      this.floorWaypointHits.push(hitMesh);
+    });
+  }
+
+  // ========== Warm Sunlit Day Rice-Paper Lighting ==========
+  setTheme() {
+    this.theme = "day";
+    const bgHex = 0xf3ece1;
     this.scene.background.setHex(bgHex);
     this.scene.fog.color.setHex(bgHex);
-    this.scene.fog.density = isTwilight ? 0.017 : 0.012;
+    this.scene.fog.density = 0.011;
 
-    // Walls (Day: warm rice-paper ivory | Twilight: romantic dusty plum-taupe, NOT cold black)
-    this.wallMaterials.forEach((m) => {
-      m.color.setHex(isTwilight ? 0x453a46 : 0xf6f0e7);
-    });
-    this.trimMaterials.forEach((m) => {
-      m.color.setHex(isTwilight ? 0xd2af7c : 0xc2a882);
-    });
+    this.wallMaterials.forEach((m) => m.color.setHex(0xf6f0e7));
+    this.trimMaterials.forEach((m) => m.color.setHex(0xc2a882));
     if (this.floorMaterial) {
-      this.floorMaterial.color.setHex(isTwilight ? 0x6d5646 : 0xffffff);
-      this.floorMaterial.roughness = isTwilight ? 0.36 : 0.44;
+      this.floorMaterial.color.setHex(0xffffff);
+      this.floorMaterial.roughness = 0.44;
     }
-    if (this.ceilingMaterial) {
-      this.ceilingMaterial.color.setHex(isTwilight ? 0x332a35 : 0xf7f2ea);
-    }
-    if (this.pondMaterial) {
-      this.pondMaterial.color.setHex(isTwilight ? 0x273244 : 0xb9cbd0);
-    }
+    if (this.ceilingMaterial) this.ceilingMaterial.color.setHex(0xf7f2ea);
+    if (this.pondMaterial) this.pondMaterial.color.setHex(0xb9cbd0);
 
-    // Lights
-    this.ambientLight.color.setHex(isTwilight ? 0xdcb4a6 : 0xfff7ec);
-    this.ambientLight.intensity = isTwilight ? 0.62 : 0.96;
-
-    this.hemiLight.color.setHex(isTwilight ? 0xb48c9a : 0xfff6ea);
-    this.hemiLight.groundColor.setHex(isTwilight ? 0x2a2028 : 0xd8c8b6);
-    this.hemiLight.intensity = isTwilight ? 0.45 : 0.65;
-
-    this.sunLight.color.setHex(isTwilight ? 0x99a8d4 : 0xffe9d2);
-    this.sunLight.intensity = isTwilight ? 0.35 : 0.72;
+    this.ambientLight.color.setHex(0xfff7ec);
+    this.ambientLight.intensity = 0.96;
+    this.hemiLight.color.setHex(0xfff6ea);
+    this.hemiLight.groundColor.setHex(0xd8c8b6);
+    this.hemiLight.intensity = 0.65;
+    this.sunLight.color.setHex(0xffe9d2);
+    this.sunLight.intensity = 0.72;
 
     this.roomLights.forEach((pt) => {
-      pt.color.setHex(isTwilight ? 0xffcfa0 : 0xffe8ce);
-      pt.intensity = isTwilight ? 1.85 : 1.05;
+      pt.color.setHex(0xffe8ce);
+      pt.intensity = 1.05;
     });
-
-    this.spotlightHalos.forEach((m) => {
-      m.opacity = isTwilight ? 0.85 : 0.45;
-    });
-
+    this.spotlightHalos.forEach((m) => { m.opacity = 0.45; });
     this.lanternMats.forEach((m) => {
-      m.color.setHex(isTwilight ? 0xffc88a : 0xfff8ee);
-      m.opacity = isTwilight ? 0.95 : 0.78;
+      m.color.setHex(0xfff8ee);
+      m.opacity = 0.78;
     });
-
-    if (this.floatingMotes) {
-      this.floatingMotes.material.color.setHex(isTwilight ? 0xebd09d : 0xe3b6ad);
-      this.floatingMotes.material.opacity = isTwilight ? 0.78 : 0.5;
-    }
   }
 
   // ========== Navigation APIs ==========
-  walkToArtwork(index) {
+  walkToArtwork(index, openPopup = false) {
     const spot = this.artworkSpots[index];
     if (!spot) return;
     this.activeWorkIndex = index;
-    this.targetPos.copy(spot.viewPos);
-    const desktopOffset = window.innerWidth > 900 ? -0.15 : 0;
+
+    // In Pure Viewing Mode on mobile portrait, stand slightly farther back so both painting & wall placard fit in view
+    const isPortrait = window.innerWidth < window.innerHeight;
+    const extraPullback = (!openPopup && isPortrait) ? 0.35 : 0;
+    const isRightWall = spot.wallPos.x > 0;
+    const viewX = spot.viewPos.x + (isRightWall ? -extraPullback : extraPullback);
+
+    this.targetPos.set(viewX, this.eyeHeight, spot.viewPos.z);
+    const desktopOffset = (openPopup && window.innerWidth > 900) ? -0.15 : 0;
     this.targetYaw = spot.viewYaw + desktopOffset;
     this.targetPitch = 0.03;
     this.isGliding = true;
-    if (this.cb.onSelectArtwork) this.cb.onSelectArtwork(index);
+
+    if (openPopup) {
+      if (this.cb.onOpenArtworkDialog) this.cb.onOpenArtworkDialog(index);
+    } else {
+      if (this.cb.onFocusArtwork) this.cb.onFocusArtwork(index);
+    }
   }
 
   jumpToAct(actId) {
     const actSpawns = {
-      0: { z: 9.2, yaw: 0 },
+      0: { z: 13.8, yaw: 0 },
       1: { z: 0.2, yaw: 0 },
       2: { z: -19.5, yaw: 0 },
       3: { z: -43.5, yaw: 0 },
       4: { z: -65.5, yaw: 0 }
     };
-    const sp = actSpawns[actId] || actSpawns[1];
+    const sp = actSpawns[actId] || actSpawns[0];
     this.targetPos.set(0, this.eyeHeight, sp.z);
     this.targetYaw = sp.yaw;
     this.targetPitch = 0;
@@ -1240,19 +1443,37 @@ class AsvaGallery3D {
       }
     }
 
-    // 2. Check Artwork or Wall Placard click -> smooth glide to painting & open details!
+    // 2. Check Artwork or Wall Placard click:
+    //    - Click painting canvas -> Pure Viewing Mode (NO bottom popup by default)
+    //    - Click wall paper placard ('与作者互动') -> Glide & open bottom/side popup!
     const artHits = this.raycaster.intersectObjects(this.artworkMeshes);
     if (artHits.length > 0 && artHits[0].distance < 28) {
-      const idx = artHits[0].object.userData.workIndex;
+      const hitObj = artHits[0].object;
+      const idx = hitObj.userData.workIndex;
       if (typeof idx === "number") {
         this.autoTour = false;
         if (this.cb.onAutoTourStop) this.cb.onAutoTourStop();
-        this.walkToArtwork(idx);
+        const isPlacard = Boolean(hitObj.userData.isPlacard);
+        this.walkToArtwork(idx, isPlacard);
         return;
       }
     }
 
-    // 3. Check Walkable Floor click -> smooth teleport walk!
+    // 3. Check Floor Waypoint Guide Circle click (generous hit target for mobile)
+    if (this.floorWaypointHits && this.floorWaypointHits.length > 0) {
+      const wpHits = this.raycaster.intersectObjects(this.floorWaypointHits);
+      if (wpHits.length > 0 && wpHits[0].distance < 32) {
+        const { targetX, targetZ } = wpHits[0].object.userData;
+        this.targetPos.set(targetX, this.eyeHeight, targetZ);
+        this._clampPosition(this.targetPos);
+        this.isGliding = true;
+        this.autoTour = false;
+        if (this.cb.onAutoTourStop) this.cb.onAutoTourStop();
+        return;
+      }
+    }
+
+    // 4. Check Walkable Floor click -> smooth teleport walk!
     const floorHits = this.raycaster.intersectObject(this.floorMesh);
     if (floorHits.length > 0 && floorHits[0].distance < 28) {
       const pt = floorHits[0].point;
@@ -1261,15 +1482,23 @@ class AsvaGallery3D {
       this.isGliding = true;
       this.autoTour = false;
       if (this.cb.onAutoTourStop) this.cb.onAutoTourStop();
+      if (this.reticleGroup) {
+        this.reticleGroup.position.set(pt.x, 0.025, pt.z);
+        this.reticleGroup.visible = true;
+        clearTimeout(this._reticleHideTimer);
+        this._reticleHideTimer = setTimeout(() => {
+          if (this.reticleGroup) this.reticleGroup.visible = false;
+        }, 900);
+      }
     }
   }
 
   _clampPosition(v) {
     v.x = Math.max(-4.9, Math.min(4.9, v.x));
-    v.z = Math.max(-81.5, Math.min(10.8, v.z));
-    // Gentle collision avoidance around the center entrance feature wall at z=2.5
-    if (Math.abs(v.z - 2.5) < 0.9 && Math.abs(v.x) < 2.55) {
-      v.x = v.x >= 0 ? 2.65 : -2.65;
+    v.z = Math.max(-81.5, Math.min(14.6, v.z));
+    // Gentle collision avoidance around the center entrance feature wall at z=2.5 (width 5.2m)
+    if (Math.abs(v.z - 2.5) < 0.9 && Math.abs(v.x) < 2.85) {
+      v.x = v.x >= 0 ? 2.95 : -2.95;
     }
     v.y = this.eyeHeight;
   }
@@ -1345,7 +1574,7 @@ class AsvaGallery3D {
       if (this.autoTourTimer > 7.0) {
         this.autoTourTimer = 0;
         this.autoTourIdx = (this.autoTourIdx + 1) % this.artworkSpots.length;
-        this.walkToArtwork(this.autoTourIdx);
+        this.walkToArtwork(this.autoTourIdx, false);
       }
     }
 
@@ -1377,7 +1606,7 @@ class AsvaGallery3D {
       const phase = curtain.userData.phase;
       for (let i = 0; i < posAttr.count; i++) {
         const by = base[i * 3 + 1];
-        const factor = Math.max(0, (2.2 - by) / 4.4); // sway more near bottom
+        const factor = Math.max(0, (2.2 - by) / 4.4);
         const sway = Math.sin(t * 1.1 + by * 0.8 + phase) * 0.09 * factor;
         posAttr.setZ(i, base[i * 3 + 2] + sway);
       }
@@ -1396,17 +1625,16 @@ class AsvaGallery3D {
       this.reticleGroup.scale.set(s, 1, s);
     }
 
-    // 7. Animate Floating Dawn Petals / Twilight Golden Motes
-    if (this.floatingMotes) {
-      const posAttr = this.floatingMotes.geometry.attributes.position;
-      const isTwilight = this.theme === "twilight";
-      for (let i = 0; i < posAttr.count; i++) {
-        let y = posAttr.getY(i) + (isTwilight ? 0.0028 : -0.002);
-        if (y > 4.5) y = 0.5;
-        if (y < 0.4) y = 4.4;
-        posAttr.setY(i, y);
+    // 7. Animate Gentle Breathing Pulse on Floor Waypoint Guide Circles
+    if (this.floorWaypoints && this.floorWaypoints.length > 0) {
+      for (let i = 0; i < this.floorWaypoints.length; i++) {
+        const wp = this.floorWaypoints[i];
+        const { phase, outerRing, outerMat } = wp.userData;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + phase);
+        const s = 0.94 + pulse * 0.16;
+        outerRing.scale.set(s, s, 1);
+        outerMat.opacity = 0.45 + pulse * 0.38;
       }
-      posAttr.needsUpdate = true;
     }
 
     this._detectRoomAndNearby();
