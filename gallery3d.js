@@ -83,7 +83,7 @@ class AsvaGallery3D {
 
   _initRenderer() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -148,37 +148,48 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Generate high-res crisp canvas wall typography panel
+  // Generate ultra-HD Retina canvas wall typography panel (2.5x supersampled + max anisotropy)
   _makeWallTextTexture(lines, opts = {}) {
-    const c = document.createElement("canvas");
-    c.width = opts.width || 1024;
-    c.height = opts.height || 512;
-    const ctx = c.getContext("2d");
+    const logicalW = opts.width || 1024;
+    const logicalH = opts.height || 512;
+    const maxTexSize = this.renderer?.capabilities?.maxTextureSize || 4096;
+    const scale = Math.min(2.5, maxTexSize / Math.max(logicalW, logicalH));
 
-    ctx.clearRect(0, 0, c.width, c.height);
+    const c = document.createElement("canvas");
+    c.width = Math.round(logicalW * scale);
+    c.height = Math.round(logicalH * scale);
+    const ctx = c.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.clearRect(0, 0, logicalW, logicalH);
     if (opts.bg) {
       ctx.fillStyle = opts.bg;
-      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillRect(0, 0, logicalW, logicalH);
     }
 
     if (opts.border) {
       ctx.strokeStyle = opts.border;
       ctx.lineWidth = 3;
-      ctx.strokeRect(20, 20, c.width - 40, c.height - 40);
+      ctx.strokeRect(20, 20, logicalW - 40, logicalH - 40);
     }
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     lines.forEach((l) => {
-      ctx.fillStyle = l.color || "#3a2e2a";
-      ctx.font = l.font || '400 44px "Songti SC", "STSong", "Noto Serif SC", serif';
-      ctx.fillText(l.text, c.width / 2, l.y);
+      ctx.fillStyle = l.color || "#2c2421";
+      ctx.font = l.font || '500 44px "Songti SC", "STSong", "Noto Serif SC", serif';
+      ctx.fillText(l.text, logicalW / 2, l.y);
     });
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = this.renderer?.capabilities?.getMaxAnisotropy?.() || 16;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
     return tex;
   }
 
@@ -475,15 +486,15 @@ class AsvaGallery3D {
     this.scene.add(introWall);
 
     const introTex = this._makeWallTextTexture([
-      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命", y: 84, font: '400 26px "Songti SC", serif', color: "#b33d2e" },
-      { text: "嘘｜她声与共振", y: 176, font: '400 78px "Songti SC", serif', color: "#2c2421" },
-      { text: "小调，亦是发声", y: 256, font: '400 34px "Songti SC", serif', color: "#7a6a60" },
-      { text: "我们并非没有力量，只是它常被“懂事、付出、忍耐”所遮蔽。", y: 344, font: '400 26px "Songti SC", serif', color: "#4d413b" },
-      { text: "这次画展不控诉、不对立，借由丙烯、手绘与 AI，", y: 396, font: '400 26px "Songti SC", serif', color: "#4d413b" },
-      { text: "把被压低的声音、被忽略的愿望和被搁置的自我画出来。", y: 448, font: '400 26px "Songti SC", serif', color: "#4d413b" },
-      { text: "在这里，柔软与锋利、脆弱与倔强，都被允许如实呈现。", y: 500, font: '400 26px "Songti SC", serif', color: "#4d413b" },
-      { text: "一声轻“嘘”，不是沉默，是邀你放轻脚步，听见一个个“她”的小调。", y: 572, font: '400 26px "Songti SC", serif', color: "#7d5d46" },
-      { text: "愿你在这些画面里，遇见他人，也照见自己。", y: 632, font: '400 28px "Songti SC", serif', color: "#b33d2e" }
+      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命", y: 82, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#b33d2e" },
+      { text: "嘘｜她声与共振", y: 174, font: '500 82px "Songti SC", "Noto Serif SC", serif', color: "#1f1916" },
+      { text: "小调，亦是发声", y: 256, font: '500 36px "Songti SC", "Noto Serif SC", serif', color: "#68584e" },
+      { text: "我们并非没有力量，只是它常被“懂事、付出、忍耐”所遮蔽。", y: 344, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "这次画展不控诉、不对立，借由丙烯、手绘与 AI，", y: 398, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "把被压低的声音、被忽略的愿望和被搁置的自我画出来。", y: 452, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "在这里，柔软与锋利、脆弱与倔强，都被允许如实呈现。", y: 506, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "一声轻“嘘”，不是沉默，是邀你放轻脚步，听见一个个“她”的小调。", y: 578, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#6b4c36" },
+      { text: "愿你在这些画面里，遇见他人，也照见自己。", y: 640, font: '500 30px "PingFang SC", "Songti SC", serif', color: "#b33d2e" }
     ], { width: 1280, height: 720 });
     const introSign = new THREE.Mesh(
       new THREE.PlaneGeometry(4.85, 2.72),
@@ -522,8 +533,8 @@ class AsvaGallery3D {
 
       // Bilingual Curatorial Typography right on the portal header!
       const pTex = this._makeWallTextTexture([
-        { text: `${p.roman} · ${p.title}`, y: 185, font: '400 54px "Songti SC", serif', color: "#2c2421" },
-        { text: p.en, y: 295, font: '400 22px Georgia, serif', color: "#b33d2e" }
+        { text: `${p.roman} · ${p.title}`, y: 182, font: '500 58px "Songti SC", "Noto Serif SC", serif', color: "#1f1916" },
+        { text: p.en, y: 296, font: '500 24px Georgia, serif', color: "#b33d2e" }
       ], { width: 1024, height: 380 });
       const pSign = new THREE.Mesh(
         new THREE.PlaneGeometry(4.2, 1.05),
@@ -536,25 +547,25 @@ class AsvaGallery3D {
       this._addSilkCurtain(-2.25, p.z + 0.3);
       this._addSilkCurtain(2.25, p.z + 0.3);
 
-      // Warm hanging Oriental lantern accent beside portal (glows softly in twilight)
+      // Warm hanging Oriental lantern accent beside portal
       this._addLantern(-3.2, 3.35, p.z + 0.45);
       this._addLantern(3.2, 3.35, p.z + 0.45);
     });
 
-    // Curated Sparse Sculptural Gallery Furniture (inspired by reference photos)
+    // Curated Sparse Sculptural Gallery Furniture
     this._buildCuratedFurniture();
 
     // Finale Wall Thematic Epilogue Plaque at z = -83.85 (尾厅主题升华 · 与序厅首尾呼应)
     const finTex = this._makeWallTextTexture([
-      { text: "尾厅 · 她声回响", y: 74, font: '400 24px "Songti SC", serif', color: "#b33d2e" },
-      { text: "当小调彼此呼应，便成海与光", y: 152, font: '400 54px "Songti SC", serif', color: "#2c2421" },
-      { text: "走过二十二幅画，我们看见的不只是曾被压低的声音，", y: 248, font: '400 25px "Songti SC", serif', color: "#4d413b" },
-      { text: "更是一个个“她”从被观看、被定义，重新站回生命中央的瞬间。", y: 298, font: '400 25px "Songti SC", serif', color: "#4d413b" },
-      { text: "当色彩与思索落下，柔软有了锋芒，脆弱生出了力量；", y: 358, font: '400 25px "Songti SC", serif', color: "#4d413b" },
-      { text: "那些曾独自反复回响的小调，此刻在此彼此认出、温柔共振。", y: 408, font: '400 25px "Songti SC", serif', color: "#4d413b" },
-      { text: "走出展厅，愿你不必迎合宏大，也不再藏起真实——", y: 478, font: '400 26px "Songti SC", serif', color: "#7d5d46" },
-      { text: "勇敢表达，成为自己的主语，照见彼此，也照亮自己。", y: 530, font: '400 27px "Songti SC", serif', color: "#b33d2e" },
-      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命   ｜   轻触此墙 · 加入艺术社群", y: 618, font: '400 21px sans-serif', color: "#8c7252" }
+      { text: "尾厅 · 她声回响", y: 72, font: '500 26px "PingFang SC", "Songti SC", serif', color: "#b33d2e" },
+      { text: "当小调彼此呼应，便成海与光", y: 150, font: '500 58px "Songti SC", "Noto Serif SC", serif', color: "#1f1916" },
+      { text: "走过二十二幅画，我们看见的不只是曾被压低的声音，", y: 246, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "更是一个个“她”从被观看、被定义，重新站回生命中央的瞬间。", y: 298, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "当色彩与思索落下，柔软有了锋芒，脆弱生出了力量；", y: 360, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "那些曾独自反复回响的小调，此刻在此彼此认出、温柔共振。", y: 412, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
+      { text: "走出展厅，愿你不必迎合宏大，也不再藏起真实——", y: 482, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#6b4c36" },
+      { text: "勇敢表达，成为自己的主语，照见彼此，也照亮自己。", y: 536, font: '500 30px "PingFang SC", "Songti SC", serif', color: "#b33d2e" },
+      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命   ｜   轻触此墙 · 加入艺术社群", y: 622, font: '500 23px "PingFang SC", sans-serif', color: "#785f42" }
     ], { width: 1280, height: 690, bg: "#f9f4eb", border: "#cbb189" });
 
     this.finalePlaqueMesh = new THREE.Mesh(
@@ -1164,13 +1175,17 @@ class AsvaGallery3D {
     this.scene.add(this.reticleGroup);
   }
 
-  // Wall paper placard texture with clear vermilion '与作者互动' button
+  // Wall paper placard texture with clear vermilion '与作者互动' button (3x Retina Ultra-HD)
   _makePlacardTexture(work) {
     const W = 540, H = 360;
+    const scale = 3;
     const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = W * scale;
+    canvas.height = H * scale;
     const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     // Warm rice-paper card background
     ctx.fillStyle = "#fcf9f3";
@@ -1182,23 +1197,23 @@ class AsvaGallery3D {
     // Subtle top metadata
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#9b8e84";
-    ctx.font = '400 22px sans-serif';
+    ctx.fillStyle = "#85766b";
+    ctx.font = '500 23px "PingFang SC", sans-serif';
     ctx.fillText(`NO. ${work.id}  ·  ${work.medium === "AI" ? "AI 共创" : work.medium}`, W / 2, 62);
 
     // Title
-    ctx.fillStyle = "#2c2421";
-    ctx.font = '400 42px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillStyle = "#1f1916";
+    ctx.font = '500 44px "Songti SC", "Noto Serif SC", serif';
     ctx.fillText(`《${work.title}》`, W / 2, 134);
 
     // Artist & size
-    ctx.fillStyle = "#7b6557";
-    ctx.font = '400 25px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillStyle = "#685447";
+    ctx.font = '500 26px "PingFang SC", "Songti SC", serif';
     ctx.fillText(`${work.artist}${work.size ? "  ·  " + work.size : ""}`, W / 2, 198);
 
     // Crisp vermilion pill button: 「 与作者互动 」
-    const btnW = 290, btnH = 62;
-    const bx = (W - btnW) / 2, by = 250, r = 31;
+    const btnW = 294, btnH = 64;
+    const bx = (W - btnW) / 2, by = 248, r = 32;
     ctx.beginPath();
     ctx.moveTo(bx + r, by);
     ctx.lineTo(bx + btnW - r, by);
@@ -1214,12 +1229,15 @@ class AsvaGallery3D {
     ctx.fill();
 
     ctx.fillStyle = "#fffaf4";
-    ctx.font = '500 27px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 28px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText("与作者互动  ›", W / 2, by + btnH / 2 + 1);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = this.renderer?.capabilities?.getMaxAnisotropy?.() || 16;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
     return tex;
   }
 
