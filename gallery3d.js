@@ -199,7 +199,7 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Generate MOCA Clear Water Stone-Q4 (600x1200mm) warm sandstone ceramic tile floor matching reference photo-2.jpg
+  // Generate matte-satin light-gray architectural cement tile floor matching camera-photo-1.jpg
   _makeSandstoneTileTexture() {
     const S = 1024;
     const c = document.createElement("canvas");
@@ -207,109 +207,97 @@ class AsvaGallery3D {
     c.height = S;
     const ctx = c.getContext("2d");
 
-    // Seeded deterministic PRNG for rich natural stone variation
-    let seed = 4219;
+    // Seeded deterministic PRNG for organic troweled concrete clouding
+    let seed = 7319;
     const rand = () => {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
 
-    // Base warm sand-caramel sandstone fill
-    ctx.fillStyle = "#b49570";
+    // Soft serene architectural cement gray base
+    ctx.fillStyle = "#a8aaa7";
     ctx.fillRect(0, 0, S, S);
 
-    // 4 columns x 2 rows = exact 1:2 ratio (600mm x 1200mm) tiles
-    const cols = 4;
-    const rows = 2;
-    const tileW = S / cols; // 256px -> 0.6m
-    const tileH = S / rows; // 512px -> 1.2m
+    // Large 1:2 rectangular cement tiles in half-offset staggered running bond (matching reference photo)
+    const cols = 2; // 512px wide -> 1.2m
+    const rows = 4; // 256px tall -> 0.6m
+    const tileW = S / cols;
+    const tileH = S / rows;
     const tileTones = [
-      "#b69771", "#ad8d68", "#bc9e78", "#a88862",
-      "#af906a", "#ba9c77", "#a68660", "#b59670"
+      "#a9aba8", "#a2a5a1", "#aeb0ad", "#a5a8a4",
+      "#a7aaa6", "#b0b2af", "#a1a4a0", "#abadaa"
     ];
 
     for (let r = 0; r < rows; r++) {
-      for (let col = 0; col < cols; col++) {
-        const tx = col * tileW;
+      const offsetX = (r % 2 === 1) ? tileW * 0.5 : 0;
+      for (let col = -1; col <= cols; col++) {
+        const tx = col * tileW + offsetX;
         const ty = r * tileH;
-        const tone = tileTones[(r * cols + col) % tileTones.length];
+        const toneIdx = ((r * 3 + col + 4) % tileTones.length + tileTones.length) % tileTones.length;
+        const tone = tileTones[toneIdx];
 
         ctx.save();
         ctx.beginPath();
         ctx.rect(tx, ty, tileW, tileH);
         ctx.clip();
 
-        // Base tile wash
+        // Base cement wash
         ctx.fillStyle = tone;
         ctx.fillRect(tx, ty, tileW, tileH);
 
-        // Soft organic mineral clouding patches (travertine / sandstone patina)
-        for (let m = 0; m < 26; m++) {
+        // Broad, soft troweled micro-cement clouding & water-stain patina
+        for (let m = 0; m < 28; m++) {
           const cx = tx + rand() * tileW;
           const cy = ty + rand() * tileH;
-          const rad = 36 + rand() * 110;
-          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+          const rad = 55 + rand() * 145;
+          const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
           const isLight = rand() > 0.48;
           grad.addColorStop(0, isLight
-            ? `rgba(218, 194, 158, ${0.14 + rand() * 0.14})`
-            : `rgba(126, 98, 66, ${0.13 + rand() * 0.15})`);
-          grad.addColorStop(1, "rgba(180, 149, 112, 0)");
+            ? `rgba(218, 220, 217, ${0.10 + rand() * 0.12})`
+            : `rgba(118, 121, 118, ${0.09 + rand() * 0.11})`);
+          grad.addColorStop(1, "rgba(168, 170, 167, 0)");
           ctx.fillStyle = grad;
           ctx.fillRect(tx, ty, tileW, tileH);
         }
 
-        // Subtle diagonal sedimentary stone streaks
-        for (let s = 0; s < 14; s++) {
+        // Subtle sweeping trowel wisps
+        for (let s = 0; s < 10; s++) {
           const sx = tx + rand() * tileW;
           const sy = ty + rand() * tileH;
-          const len = 30 + rand() * 90;
+          const len = 45 + rand() * 110;
           ctx.strokeStyle = rand() > 0.5
-            ? `rgba(118, 90, 60, ${0.06 + rand() * 0.08})`
-            : `rgba(226, 206, 174, ${0.06 + rand() * 0.08})`;
-          ctx.lineWidth = 2 + rand() * 5;
+            ? `rgba(128, 131, 128, ${0.05 + rand() * 0.05})`
+            : `rgba(224, 226, 223, ${0.05 + rand() * 0.05})`;
+          ctx.lineWidth = 6 + rand() * 14;
           ctx.beginPath();
           ctx.moveTo(sx, sy);
-          ctx.lineTo(sx + len * 0.7, sy + len * 0.45);
+          ctx.quadraticCurveTo(sx + len * 0.45, sy + (rand() - 0.5) * 28, sx + len, sy + (rand() - 0.5) * 24);
           ctx.stroke();
         }
 
-        // Fine natural mineral grain: dark umber pores & pale quartz flecks (hallmark of Clear Water Stone)
-        for (let p = 0; p < 1800; p++) {
+        // Ultra-fine smooth concrete mineral micro-grain
+        for (let p = 0; p < 900; p++) {
           const px = tx + rand() * tileW;
           const py = ty + rand() * tileH;
-          const sz = 0.8 + rand() * 2.1;
-          const pick = rand();
-          if (pick < 0.42) {
-            ctx.fillStyle = `rgba(98, 74, 48, ${0.14 + rand() * 0.24})`;
-          } else if (pick < 0.78) {
-            ctx.fillStyle = `rgba(232, 218, 194, ${0.14 + rand() * 0.24})`;
-          } else {
-            ctx.fillStyle = `rgba(148, 116, 80, ${0.18 + rand() * 0.22})`;
-          }
-          ctx.fillRect(px, py, sz, sz * (0.7 + rand() * 0.6));
-        }
-
-        // Occasional tiny crisp white/cream calcite specks like in photo-2.jpg
-        for (let q = 0; q < 45; q++) {
-          const qx = tx + rand() * tileW;
-          const qy = ty + rand() * tileH;
-          const qz = 1.4 + rand() * 2.2;
-          ctx.fillStyle = `rgba(242, 234, 218, ${0.32 + rand() * 0.35})`;
-          ctx.fillRect(qx, qy, qz, qz);
+          const sz = 0.8 + rand() * 1.4;
+          ctx.fillStyle = rand() > 0.5
+            ? `rgba(110, 113, 110, ${0.07 + rand() * 0.09})`
+            : `rgba(225, 227, 224, ${0.07 + rand() * 0.09})`;
+          ctx.fillRect(px, py, sz, sz);
         }
 
         ctx.restore();
 
-        // Crisp hairline ceramic tile grout joints (600x1200mm)
-        ctx.strokeStyle = "rgba(102, 79, 54, 0.34)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(tx + 1, ty + 1, tileW - 2, tileH - 2);
+        // Refined hairline cement tile grout seam (subtle, calm architectural look)
+        ctx.strokeStyle = "rgba(104, 107, 104, 0.28)";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(tx + 0.8, ty + 0.8, tileW - 1.6, tileH - 1.6);
       }
     }
 
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    // Floor is 12m wide x 99.5m long; 1 texture tile = 2.4m (4x0.6m) x 2.4m (2x1.2m)
+    // Floor is 12m wide x 99.5m long; 1 texture tile = 2.4m (2x1.2m) x 2.4m (4x0.6m)
     tex.repeat.set(5, 41);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
@@ -364,13 +352,13 @@ class AsvaGallery3D {
     });
     this.trimMaterials.push(trimMat);
 
-    // MOCA Clear Water Stone 600x1200mm Warm Sandstone Tile Floor
+    // Smooth Matte-Satin Architectural Cement Tile Floor (matching camera-photo-1.jpg)
     const floorTex = this._makeSandstoneTileTexture();
     this.floorMaterial = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: floorTex,
-      roughness: 0.72,
-      metalness: 0.02
+      roughness: 0.44,
+      metalness: 0.06
     });
 
     const floorGeo = new THREE.PlaneGeometry(W, totalLen);
@@ -1319,7 +1307,7 @@ class AsvaGallery3D {
     this.trimMaterials.forEach((m) => m.color.setHex(0xc2a882));
     if (this.floorMaterial) {
       this.floorMaterial.color.setHex(0xffffff);
-      this.floorMaterial.roughness = 0.72;
+      this.floorMaterial.roughness = 0.44;
     }
     if (this.ceilingMaterial) this.ceilingMaterial.color.setHex(0xeee6d8);
     if (this.pondMaterial) this.pondMaterial.color.setHex(0xb9cbd0);
