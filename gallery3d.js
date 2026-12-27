@@ -200,6 +200,75 @@ class AsvaGallery3D {
     return tex;
   }
 
+  // Generate warm natural light-oak wood plank floor texture (inspired by reference gallery photos)
+  _makeWoodFloorTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 512;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#d8ba8f";
+    ctx.fillRect(0, 0, 512, 512);
+
+    const plankCount = 8;
+    const plankW = 512 / plankCount;
+    const tones = ["#d9bc92", "#d2b285", "#ddc29a", "#cfa97b", "#d6b78c", "#dcc098", "#d0ae80", "#d8ba90"];
+
+    for (let i = 0; i < plankCount; i++) {
+      const x = i * plankW;
+      ctx.fillStyle = tones[i % tones.length];
+      ctx.fillRect(x, 0, plankW, 512);
+
+      // Subtle longitudinal oak wood grain streaks
+      for (let g = 0; g < 36; g++) {
+        const gx = x + Math.random() * plankW;
+        const alpha = 0.03 + Math.random() * 0.05;
+        ctx.fillStyle = Math.random() > 0.45 ? `rgba(128, 92, 52, ${alpha})` : `rgba(255, 244, 224, ${alpha})`;
+        ctx.fillRect(gx, 0, 1 + Math.random() * 2, 512);
+      }
+
+      // Subtle horizontal plank end-joint staggered per column
+      const jointY = ((i * 173) % 440) + 36;
+      ctx.fillStyle = "rgba(110, 78, 44, 0.22)";
+      ctx.fillRect(x, jointY, plankW, 1.5);
+
+      // Vertical plank seam
+      ctx.fillStyle = "rgba(116, 84, 48, 0.26)";
+      ctx.fillRect(x, 0, 1.5, 512);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(5, 32);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // Generate warm woven jute/sisal area rug texture
+  _makeSisalRugTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#b58e62";
+    ctx.fillRect(0, 0, 256, 256);
+
+    for (let y = 0; y < 256; y += 4) {
+      for (let x = 0; x < 256; x += 6) {
+        const alt = ((x / 6 + y / 4) % 2 === 0);
+        ctx.fillStyle = alt ? "rgba(148, 108, 66, 0.42)" : "rgba(218, 184, 138, 0.32)";
+        ctx.fillRect(x, y, 5, 3);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 8);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
   _buildArchitecture() {
     const H = 4.8;
     const W = 12; // x: -6 to +6
@@ -224,14 +293,13 @@ class AsvaGallery3D {
     });
     this.trimMaterials.push(trimMat);
 
-    // Polished warm limestone / terrazzo floor
-    const floorTex = this._makePaperTexture("#e9e0d3", 0.06);
-    floorTex.repeat.set(8, 32);
+    // Warm Natural Light-Oak Wood Plank Floor
+    const floorTex = this._makeWoodFloorTexture();
     this.floorMaterial = new THREE.MeshStandardMaterial({
-      color: 0xebe3d7,
+      color: 0xffffff,
       map: floorTex,
-      roughness: 0.34,
-      metalness: 0.08
+      roughness: 0.44,
+      metalness: 0.04
     });
 
     const floorGeo = new THREE.PlaneGeometry(W, totalLen);
@@ -410,18 +478,8 @@ class AsvaGallery3D {
       this._addLantern(3.2, 3.35, p.z + 0.45);
     });
 
-    // Minimalist Wooden Viewing Benches in Room Centers
-    const benchMat = new THREE.MeshStandardMaterial({ color: 0xb79a74, roughness: 0.65 });
-    [-8, -30, -53].forEach((bz) => {
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 0.65), benchMat);
-      seat.position.set(0, 0.44, bz);
-      this.scene.add(seat);
-      [-0.95, 0.95].forEach((lx) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.55), benchMat);
-        leg.position.set(lx, 0.21, bz);
-        this.scene.add(leg);
-      });
-    });
+    // Curated Sparse Sculptural Gallery Furniture (inspired by reference photos)
+    this._buildCuratedFurniture();
 
     // Finale Wall Community Plaque at z = -83.85
     const finTex = this._makeWallTextTexture([
@@ -437,6 +495,165 @@ class AsvaGallery3D {
     this.finalePlaqueMesh.position.set(0, 2.15, -83.85);
     this.finalePlaqueMesh.userData = { isFinaleCommunity: true };
     this.scene.add(this.finalePlaqueMesh);
+  }
+
+  _buildCuratedFurniture() {
+    const sisalTex = this._makeSisalRugTexture();
+    const rugMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: sisalTex,
+      roughness: 0.95,
+      metalness: 0.0
+    });
+    const blackWoodMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1918,
+      roughness: 0.52,
+      metalness: 0.08
+    });
+    const rawTimberMat = new THREE.MeshStandardMaterial({
+      color: 0x8f5b34,
+      roughness: 0.72,
+      metalness: 0.04
+    });
+    const glassTopMat = new THREE.MeshPhysicalMaterial({
+      color: 0xeff4f0,
+      transparent: true,
+      opacity: 0.42,
+      roughness: 0.08,
+      metalness: 0.05
+    });
+    const ceramicMat = new THREE.MeshStandardMaterial({
+      color: 0xece4d8,
+      roughness: 0.65
+    });
+
+    const addRug = (x, z, w, d) => {
+      const rug = new THREE.Mesh(new THREE.BoxGeometry(w, 0.018, d), rugMat);
+      rug.position.set(x, 0.009, z);
+      this.scene.add(rug);
+    };
+
+    // Helper: Architectural Matte Black Timber Bench-Sofa (reference left)
+    const addBlackArchSofa = (x, z, rotY = 0) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      // Seat deck
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 2.25), blackWoodMat);
+      seat.position.set(0, 0.42, 0);
+      g.add(seat);
+      // Low architectural backrest
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.46, 2.25), blackWoodMat);
+      back.position.set(-0.32, 0.62, 0);
+      g.add(back);
+      // Chunky architectural end panels / armrests
+      [-1.06, 1.06].forEach((ez) => {
+        const end = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.78, 0.14), blackWoodMat);
+        end.position.set(0, 0.39, ez);
+        g.add(end);
+      });
+      // Center support legs
+      [-0.36, 0.36].forEach((cz) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.08), blackWoodMat);
+        leg.position.set(0.28, 0.18, cz);
+        g.add(leg);
+      });
+      this.scene.add(g);
+    };
+
+    // Helper: Sculptural Black Slatted Lounge Chair (reference right)
+    const addSlattedLoungeChair = (x, z, rotY = 0) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      // Reclined slatted seat + tall angled backrest
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.045, 0.72), blackWoodMat);
+      seat.position.set(0, 0.36, 0);
+      seat.rotation.z = 0.16;
+      g.add(seat);
+
+      // Tall reclined slatted backrest (6 vertical slats)
+      const backGroup = new THREE.Group();
+      backGroup.position.set(0.28, 0.36, 0);
+      backGroup.rotation.z = -0.34;
+      for (let i = 0; i < 6; i++) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.88, 0.045), blackWoodMat);
+        slat.position.set(0, 0.44, -0.3 + i * 0.12);
+        backGroup.add(slat);
+      }
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.72), blackWoodMat);
+      topRail.position.set(0, 0.86, 0);
+      backGroup.add(topRail);
+      g.add(backGroup);
+
+      // Swept rear & front timber legs + slim armrests
+      [-0.34, 0.34].forEach((lz) => {
+        const frontLeg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.48, 0.045), blackWoodMat);
+        frontLeg.position.set(-0.28, 0.24, lz);
+        g.add(frontLeg);
+        const rearLeg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.76, 0.045), blackWoodMat);
+        rearLeg.position.set(0.46, 0.22, lz);
+        rearLeg.rotation.z = 0.72;
+        g.add(rearLeg);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.035, 0.045), blackWoodMat);
+        arm.position.set(0.05, 0.52, lz);
+        g.add(arm);
+      });
+      this.scene.add(g);
+    };
+
+    // Helper: Raw-Timber & Thick Glass Low Coffee Table (reference center)
+    const addTimberGlassTable = (x, z) => {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      // Two sculptural raw timber block supports
+      [-0.52, 0.48].forEach((tz, i) => {
+        const block = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.36, 0.46), rawTimberMat);
+        block.position.set(i === 0 ? -0.04 : 0.04, 0.18, tz);
+        block.rotation.y = i === 0 ? 0.08 : -0.06;
+        g.add(block);
+      });
+      // Thick beveled glass slab top
+      const top = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.03, 1.72), glassTopMat);
+      top.position.set(0, 0.375, 0);
+      g.add(top);
+      // Minimal ceramic tea vessel accent
+      const vessel = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 0.14, 16), ceramicMat);
+      vessel.position.set(0.04, 0.46, -0.15);
+      g.add(vessel);
+      this.scene.add(g);
+    };
+
+    // 1. Room 1 (z = -8): Quiet restrained viewing bench + woven rug
+    addRug(0, -8.0, 2.8, 3.2);
+    const r1Bench = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.07, 2.1), blackWoodMat);
+    r1Bench.position.set(0, 0.43, -8.0);
+    this.scene.add(r1Bench);
+    [-0.86, 0.86].forEach((lz) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.1), blackWoodMat);
+      leg.position.set(0, 0.21, -8.0 + lz);
+      this.scene.add(leg);
+    });
+
+    // 2. Room 2 (z = -30): Signature Collector Salon Island (directly inspired by reference photos!)
+    addRug(0, -30.0, 4.3, 4.6);
+    addBlackArchSofa(-1.38, -30.0, 0);
+    addTimberGlassTable(0.02, -30.0);
+    addSlattedLoungeChair(1.42, -30.0, 0);
+    // Small sculptural black wood pedestal accent at rug corner
+    const totem = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.22), blackWoodMat);
+    totem.position.set(1.15, 0.34, -31.5);
+    this.scene.add(totem);
+
+    // 3. Room 3 (z = -53): Restrained lone slatted lounge chair + ceramic pedestal on woven rug
+    addRug(0, -53.0, 2.8, 2.8);
+    addSlattedLoungeChair(0.25, -53.0, -0.35);
+    const sideBlock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.32), rawTimberMat);
+    sideBlock.position.set(-0.75, 0.23, -53.4);
+    this.scene.add(sideBlock);
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 0.22, 16), ceramicMat);
+    vase.position.set(-0.75, 0.57, -53.4);
+    this.scene.add(vase);
   }
 
   _addSilkCurtain(x, z) {
@@ -798,8 +1015,8 @@ class AsvaGallery3D {
       m.color.setHex(isTwilight ? 0xd2af7c : 0xc2a882);
     });
     if (this.floorMaterial) {
-      this.floorMaterial.color.setHex(isTwilight ? 0x352c36 : 0xebe3d7);
-      this.floorMaterial.roughness = isTwilight ? 0.24 : 0.34;
+      this.floorMaterial.color.setHex(isTwilight ? 0x6d5646 : 0xffffff);
+      this.floorMaterial.roughness = isTwilight ? 0.36 : 0.44;
     }
     if (this.ceilingMaterial) {
       this.ceilingMaterial.color.setHex(isTwilight ? 0x332a35 : 0xf7f2ea);
