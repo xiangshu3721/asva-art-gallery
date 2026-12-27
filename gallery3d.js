@@ -126,19 +126,19 @@ class AsvaGallery3D {
     });
   }
 
-  // Generate subtle procedural rice-paper plaster texture
-  _makePaperTexture(baseHex = "#f5efe6", noiseAlpha = 0.035) {
+  // Generate subtle procedural cocoa-egg-milk (可可蛋奶) plaster texture
+  _makePaperTexture(baseHex = "#eae1d3", noiseAlpha = 0.024) {
     const c = document.createElement("canvas");
     c.width = 256;
     c.height = 256;
     const ctx = c.getContext("2d");
     ctx.fillStyle = baseHex;
     ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < 2200; i++) {
       const x = Math.random() * 256;
       const y = Math.random() * 256;
-      const w = 1 + Math.random() * 4;
-      ctx.fillStyle = `rgba(130, 108, 88, ${Math.random() * noiseAlpha})`;
+      const w = 1 + Math.random() * 3.5;
+      ctx.fillStyle = `rgba(128, 106, 84, ${Math.random() * noiseAlpha})`;
       ctx.fillRect(x, y, w, 1);
     }
     const tex = new THREE.CanvasTexture(c);
@@ -199,48 +199,120 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Generate warm natural light-oak wood plank floor texture (inspired by reference gallery photos)
-  _makeWoodFloorTexture() {
+  // Generate MOCA Clear Water Stone-Q4 (600x1200mm) warm sandstone ceramic tile floor matching reference photo-2.jpg
+  _makeSandstoneTileTexture() {
+    const S = 1024;
     const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 512;
+    c.width = S;
+    c.height = S;
     const ctx = c.getContext("2d");
 
-    ctx.fillStyle = "#d8ba8f";
-    ctx.fillRect(0, 0, 512, 512);
+    // Seeded deterministic PRNG for rich natural stone variation
+    let seed = 4219;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
 
-    const plankCount = 8;
-    const plankW = 512 / plankCount;
-    const tones = ["#d9bc92", "#d2b285", "#ddc29a", "#cfa97b", "#d6b78c", "#dcc098", "#d0ae80", "#d8ba90"];
+    // Base warm sand-caramel sandstone fill
+    ctx.fillStyle = "#b49570";
+    ctx.fillRect(0, 0, S, S);
 
-    for (let i = 0; i < plankCount; i++) {
-      const x = i * plankW;
-      ctx.fillStyle = tones[i % tones.length];
-      ctx.fillRect(x, 0, plankW, 512);
+    // 4 columns x 2 rows = exact 1:2 ratio (600mm x 1200mm) tiles
+    const cols = 4;
+    const rows = 2;
+    const tileW = S / cols; // 256px -> 0.6m
+    const tileH = S / rows; // 512px -> 1.2m
+    const tileTones = [
+      "#b69771", "#ad8d68", "#bc9e78", "#a88862",
+      "#af906a", "#ba9c77", "#a68660", "#b59670"
+    ];
 
-      // Subtle longitudinal oak wood grain streaks
-      for (let g = 0; g < 36; g++) {
-        const gx = x + Math.random() * plankW;
-        const alpha = 0.03 + Math.random() * 0.05;
-        ctx.fillStyle = Math.random() > 0.45 ? `rgba(128, 92, 52, ${alpha})` : `rgba(255, 244, 224, ${alpha})`;
-        ctx.fillRect(gx, 0, 1 + Math.random() * 2, 512);
+    for (let r = 0; r < rows; r++) {
+      for (let col = 0; col < cols; col++) {
+        const tx = col * tileW;
+        const ty = r * tileH;
+        const tone = tileTones[(r * cols + col) % tileTones.length];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(tx, ty, tileW, tileH);
+        ctx.clip();
+
+        // Base tile wash
+        ctx.fillStyle = tone;
+        ctx.fillRect(tx, ty, tileW, tileH);
+
+        // Soft organic mineral clouding patches (travertine / sandstone patina)
+        for (let m = 0; m < 26; m++) {
+          const cx = tx + rand() * tileW;
+          const cy = ty + rand() * tileH;
+          const rad = 36 + rand() * 110;
+          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rad);
+          const isLight = rand() > 0.48;
+          grad.addColorStop(0, isLight
+            ? `rgba(218, 194, 158, ${0.14 + rand() * 0.14})`
+            : `rgba(126, 98, 66, ${0.13 + rand() * 0.15})`);
+          grad.addColorStop(1, "rgba(180, 149, 112, 0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(tx, ty, tileW, tileH);
+        }
+
+        // Subtle diagonal sedimentary stone streaks
+        for (let s = 0; s < 14; s++) {
+          const sx = tx + rand() * tileW;
+          const sy = ty + rand() * tileH;
+          const len = 30 + rand() * 90;
+          ctx.strokeStyle = rand() > 0.5
+            ? `rgba(118, 90, 60, ${0.06 + rand() * 0.08})`
+            : `rgba(226, 206, 174, ${0.06 + rand() * 0.08})`;
+          ctx.lineWidth = 2 + rand() * 5;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + len * 0.7, sy + len * 0.45);
+          ctx.stroke();
+        }
+
+        // Fine natural mineral grain: dark umber pores & pale quartz flecks (hallmark of Clear Water Stone)
+        for (let p = 0; p < 1800; p++) {
+          const px = tx + rand() * tileW;
+          const py = ty + rand() * tileH;
+          const sz = 0.8 + rand() * 2.1;
+          const pick = rand();
+          if (pick < 0.42) {
+            ctx.fillStyle = `rgba(98, 74, 48, ${0.14 + rand() * 0.24})`;
+          } else if (pick < 0.78) {
+            ctx.fillStyle = `rgba(232, 218, 194, ${0.14 + rand() * 0.24})`;
+          } else {
+            ctx.fillStyle = `rgba(148, 116, 80, ${0.18 + rand() * 0.22})`;
+          }
+          ctx.fillRect(px, py, sz, sz * (0.7 + rand() * 0.6));
+        }
+
+        // Occasional tiny crisp white/cream calcite specks like in photo-2.jpg
+        for (let q = 0; q < 45; q++) {
+          const qx = tx + rand() * tileW;
+          const qy = ty + rand() * tileH;
+          const qz = 1.4 + rand() * 2.2;
+          ctx.fillStyle = `rgba(242, 234, 218, ${0.32 + rand() * 0.35})`;
+          ctx.fillRect(qx, qy, qz, qz);
+        }
+
+        ctx.restore();
+
+        // Crisp hairline ceramic tile grout joints (600x1200mm)
+        ctx.strokeStyle = "rgba(102, 79, 54, 0.34)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(tx + 1, ty + 1, tileW - 2, tileH - 2);
       }
-
-      // Subtle horizontal plank end-joint staggered per column
-      const jointY = ((i * 173) % 440) + 36;
-      ctx.fillStyle = "rgba(110, 78, 44, 0.22)";
-      ctx.fillRect(x, jointY, plankW, 1.5);
-
-      // Vertical plank seam
-      ctx.fillStyle = "rgba(116, 84, 48, 0.26)";
-      ctx.fillRect(x, 0, 1.5, 512);
     }
 
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(5, 32);
+    // Floor is 12m wide x 99.5m long; 1 texture tile = 2.4m (4x0.6m) x 2.4m (2x1.2m)
+    tex.repeat.set(5, 41);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     return tex;
   }
 
@@ -292,13 +364,13 @@ class AsvaGallery3D {
     });
     this.trimMaterials.push(trimMat);
 
-    // Warm Natural Light-Oak Wood Plank Floor
-    const floorTex = this._makeWoodFloorTexture();
+    // MOCA Clear Water Stone 600x1200mm Warm Sandstone Tile Floor
+    const floorTex = this._makeSandstoneTileTexture();
     this.floorMaterial = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       map: floorTex,
-      roughness: 0.44,
-      metalness: 0.04
+      roughness: 0.72,
+      metalness: 0.02
     });
 
     const floorGeo = new THREE.PlaneGeometry(W, totalLen);
@@ -308,9 +380,9 @@ class AsvaGallery3D {
     this.floorMesh.name = "walkable-floor";
     this.scene.add(this.floorMesh);
 
-    // Ceiling with recessed skylight strips
+    // Ceiling with recessed skylight strips (warm cocoa-cream 可可蛋奶)
     this.ceilingMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf7f2ea,
+      color: 0xeee6d8,
       roughness: 0.95
     });
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, totalLen), this.ceilingMaterial);
@@ -942,11 +1014,15 @@ class AsvaGallery3D {
 
       const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(defaultW + 0.16, defaultH + 0.16, 0.06), frameMat);
       frameOuter.position.z = 0.03;
+      frameOuter.userData = { workIndex: globalIdx, workId: work.id, isArtCanvas: true };
       group.add(frameOuter);
+      this.artworkMeshes.push(frameOuter);
 
       const matBoard = new THREE.Mesh(new THREE.BoxGeometry(defaultW + 0.06, defaultH + 0.06, 0.07), backingMat);
       matBoard.position.z = 0.035;
+      matBoard.userData = { workIndex: globalIdx, workId: work.id, isArtCanvas: true };
       group.add(matBoard);
+      this.artworkMeshes.push(matBoard);
 
       const artMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.02 });
       const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(defaultW, defaultH), artMat);
@@ -954,6 +1030,16 @@ class AsvaGallery3D {
       artMesh.userData = { workIndex: globalIdx, workId: work.id, isArtCanvas: true };
       group.add(artMesh);
       this.artworkMeshes.push(artMesh);
+
+      // Generous invisible touch hit-pad covering entire painting + frame edges for effortless mobile & desktop clicks
+      const hitPad = new THREE.Mesh(
+        new THREE.PlaneGeometry(defaultW + 0.36, defaultH + 0.36),
+        new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+      );
+      hitPad.position.z = 0.085;
+      hitPad.userData = { workIndex: globalIdx, workId: work.id, isArtCanvas: true };
+      group.add(hitPad);
+      this.artworkMeshes.push(hitPad);
 
       // Museum Wall Placard right beside the painting (墙面纸贴，含「与作者互动」点击入口)
       const placardTex = this._makePlacardTexture(work);
@@ -992,7 +1078,10 @@ class AsvaGallery3D {
           matBoard.geometry.dispose();
           matBoard.geometry = new THREE.BoxGeometry(targetW + 0.06, targetH + 0.06, 0.07);
 
-          placardMesh.position.x = targetW / 2 + 0.54;
+          hitPad.geometry.dispose();
+          hitPad.geometry = new THREE.PlaneGeometry(targetW + 0.36, targetH + 0.36);
+
+          placardMesh.position.x = targetW / 2 + 0.56;
         }
       });
 
@@ -1211,27 +1300,28 @@ class AsvaGallery3D {
     });
   }
 
-  // ========== Warm Sunlit Day Rice-Paper Lighting ==========
+  // ========== Warm Sunlit Cocoa-Cream (可可蛋奶) Lighting ==========
   setTheme() {
     this.theme = "day";
-    const bgHex = 0xf3ece1;
+    const bgHex = 0xe6ddd0;
     this.scene.background.setHex(bgHex);
     this.scene.fog.color.setHex(bgHex);
     this.scene.fog.density = 0.011;
 
-    this.wallMaterials.forEach((m) => m.color.setHex(0xf6f0e7));
+    // 墙壁色号：可可蛋奶 (#e8dfd1)
+    this.wallMaterials.forEach((m) => m.color.setHex(0xe8dfd1));
     this.trimMaterials.forEach((m) => m.color.setHex(0xc2a882));
     if (this.floorMaterial) {
       this.floorMaterial.color.setHex(0xffffff);
-      this.floorMaterial.roughness = 0.44;
+      this.floorMaterial.roughness = 0.72;
     }
-    if (this.ceilingMaterial) this.ceilingMaterial.color.setHex(0xf7f2ea);
+    if (this.ceilingMaterial) this.ceilingMaterial.color.setHex(0xeee6d8);
     if (this.pondMaterial) this.pondMaterial.color.setHex(0xb9cbd0);
 
     this.ambientLight.color.setHex(0xfff7ec);
     this.ambientLight.intensity = 0.96;
     this.hemiLight.color.setHex(0xfff6ea);
-    this.hemiLight.groundColor.setHex(0xd8c8b6);
+    this.hemiLight.groundColor.setHex(0xc9b398);
     this.hemiLight.intensity = 0.65;
     this.sunLight.color.setHex(0xffe9d2);
     this.sunLight.intensity = 0.72;
@@ -1337,29 +1427,39 @@ class AsvaGallery3D {
       this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     });
 
-    // Pointer Drag to Look + Click Floor/Artwork
+    const updatePointerFromEvent = (e) => {
+      const rect = dom.getBoundingClientRect();
+      this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    // Pointer Drag to Look + Click Floor/Artwork (mobile-friendly tap detection)
     dom.addEventListener("pointerdown", (e) => {
+      updatePointerFromEvent(e);
       this.isDragging = true;
       this.dragMoved = false;
+      this.downX = e.clientX;
+      this.downY = e.clientY;
       this.lastX = e.clientX;
       this.lastY = e.clientY;
     });
 
     window.addEventListener("pointermove", (e) => {
-      const rect = dom.getBoundingClientRect();
-      this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      updatePointerFromEvent(e);
 
       if (this.isDragging) {
         const dx = e.clientX - this.lastX;
         const dy = e.clientY - this.lastY;
-        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) this.dragMoved = true;
+        const totalDist = Math.hypot(e.clientX - this.downX, e.clientY - this.downY);
+        if (totalDist > 10) this.dragMoved = true;
         this.lastX = e.clientX;
         this.lastY = e.clientY;
 
-        this.isGliding = false;
-        this.targetYaw += dx * 0.0042;
-        this.targetPitch = Math.max(-0.42, Math.min(0.45, this.targetPitch + dy * 0.0032));
+        if (this.dragMoved) {
+          this.isGliding = false;
+          this.targetYaw += dx * 0.0042;
+          this.targetPitch = Math.max(-0.42, Math.min(0.45, this.targetPitch + dy * 0.0032));
+        }
       } else {
         // Update floor click-to-walk reticle hover
         this._updateFloorReticle();
@@ -1369,6 +1469,7 @@ class AsvaGallery3D {
     window.addEventListener("pointerup", (e) => {
       if (!this.isDragging) return;
       this.isDragging = false;
+      updatePointerFromEvent(e);
       if (!this.dragMoved && e.target === dom) {
         this._handleSceneClick();
       }
@@ -1413,7 +1514,7 @@ class AsvaGallery3D {
 
     // Check if hovering an artwork first
     const artHits = this.raycaster.intersectObjects([...this.artworkMeshes, this.finalePlaqueMesh].filter(Boolean));
-    if (artHits.length > 0 && artHits[0].distance < 22) {
+    if (artHits.length > 0 && artHits[0].distance < 36) {
       this.renderer.domElement.style.cursor = "pointer";
       this.reticleGroup.visible = false;
       return;
@@ -1437,23 +1538,25 @@ class AsvaGallery3D {
     // 1. Check Finale Community Wall click
     if (this.finalePlaqueMesh) {
       const finHits = this.raycaster.intersectObject(this.finalePlaqueMesh);
-      if (finHits.length > 0 && finHits[0].distance < 20) {
+      if (finHits.length > 0 && finHits[0].distance < 24) {
         if (this.cb.onOpenWechat) this.cb.onOpenWechat();
         return;
       }
     }
 
     // 2. Check Artwork or Wall Placard click:
-    //    - Click painting canvas -> Pure Viewing Mode (NO bottom popup by default)
+    //    - Click anywhere on painting/frame -> Pure Viewing Mode (NO bottom popup by default)
     //    - Click wall paper placard ('与作者互动') -> Glide & open bottom/side popup!
     const artHits = this.raycaster.intersectObjects(this.artworkMeshes);
-    if (artHits.length > 0 && artHits[0].distance < 28) {
-      const hitObj = artHits[0].object;
-      const idx = hitObj.userData.workIndex;
+    if (artHits.length > 0 && artHits[0].distance < 42) {
+      // If user tapped directly on a placard, prioritize it even if overlapping padded art hit-area
+      const placardHit = artHits.find((h) => h.distance < 42 && h.object.userData.isPlacard);
+      const chosen = placardHit || artHits[0];
+      const idx = chosen.object.userData.workIndex;
       if (typeof idx === "number") {
         this.autoTour = false;
         if (this.cb.onAutoTourStop) this.cb.onAutoTourStop();
-        const isPlacard = Boolean(hitObj.userData.isPlacard);
+        const isPlacard = Boolean(chosen.object.userData.isPlacard);
         this.walkToArtwork(idx, isPlacard);
         return;
       }
