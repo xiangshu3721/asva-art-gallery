@@ -193,6 +193,399 @@ class AsvaGallery3D {
     return tex;
   }
 
+  // Editorial Museum Atrium Feature Wall (序厅主墙：深黑建筑体块 × 宣纸网格排版 × 极简线描，参考高阶美术馆展墙)
+  _makeAtriumWallTexture() {
+    const W = 1920, H = 1080;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d");
+
+    const splitX = 670;
+
+    // 1. Left Dark Architectural Obsidian Panel (深炭黑砖石肌理背景，参考玉兰堂展墙)
+    ctx.fillStyle = "#181716";
+    ctx.fillRect(0, 0, splitX, H);
+    // Subtle dark architectural masonry grid lines
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+    ctx.lineWidth = 1.5;
+    for (let y = 0; y < H; y += 54) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(splitX, y); ctx.stroke();
+    }
+    for (let row = 0; row < H / 54; row++) {
+      const off = (row % 2) * 68;
+      for (let x = off; x < splitX; x += 136) {
+        ctx.beginPath(); ctx.moveTo(x, row * 54); ctx.lineTo(x, (row + 1) * 54); ctx.stroke();
+      }
+    }
+
+    // 2. Right Warm Handmade Rice-Paper Panel (暖米宣纸肌理背景)
+    ctx.fillStyle = "#f4efe6";
+    ctx.fillRect(splitX, 0, W - splitX, H);
+    let seed = 3141;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 3600; i++) {
+      const x = splitX + rand() * (W - splitX);
+      const y = rand() * H;
+      const len = 2 + rand() * 9;
+      ctx.fillStyle = rand() > 0.5
+        ? `rgba(148, 126, 98, ${0.04 + rand() * 0.06})`
+        : `rgba(182, 160, 130, ${0.03 + rand() * 0.05})`;
+      ctx.fillRect(x, y, len, 1.2);
+    }
+
+    // Minimalist botanical / acoustic-silk ink line art in far right negative space
+    ctx.save();
+    ctx.strokeStyle = "rgba(44, 36, 33, 0.14)";
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      const bx = W - 260 + i * 38;
+      ctx.moveTo(bx, H);
+      ctx.bezierCurveTo(bx - 28, H - 220 - i * 24, bx + 32, H - 420, bx - 12, H - 560 - (i % 3) * 70);
+      ctx.stroke();
+    }
+    // Delicate ink flower outline accent
+    ctx.beginPath();
+    ctx.arc(W - 155, 290, 56, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W - 155, 290, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3. Left Panel Editorial Typography (深黑底上的极简白金朱红排版)
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    // Vermilion ASVA square seal top-left
+    ctx.fillStyle = "#b33d2e";
+    ctx.fillRect(76, 76, 56, 56);
+    ctx.fillStyle = "#fff9f2";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '600 18px "Songti SC", serif';
+    ctx.fillText("AS", 104, 94);
+    ctx.fillText("VA", 104, 115);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#a89b8c";
+    ctx.font = '400 20px Georgia, serif';
+    ctx.fillText("CONTEMPORARY ART EXHIBITION", 150, 102);
+    ctx.fillStyle = "#7d7267";
+    ctx.font = '400 18px "PingFang SC", sans-serif';
+    ctx.fillText("2026  ·  ONLINE 3D GALLERY", 150, 128);
+
+    // Sculptural hero character「嘘」
+    ctx.fillStyle = "#f6f0e6";
+    ctx.font = '400 168px "Songti SC", "STSong", "Noto Serif SC", serif';
+    ctx.fillText("嘘", 72, 395);
+
+    // Subtle vertical divider & title beside/below
+    ctx.fillStyle = "#b33d2e";
+    ctx.fillRect(78, 438, 64, 3);
+
+    ctx.fillStyle = "#f2ebe0";
+    ctx.font = '400 54px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("她声与共振", 76, 518);
+
+    ctx.fillStyle = "#c5b296";
+    ctx.font = 'italic 26px Georgia, serif';
+    ctx.fillText("Shh · Her Voice & Resonance", 78, 566);
+
+    ctx.fillStyle = "#dfd2be";
+    ctx.font = '400 30px "Songti SC", "PingFang SC", serif';
+    ctx.fillText("小调，亦是发声", 78, 640);
+
+    // Bottom architectural metadata on black panel
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(76, 892); ctx.lineTo(splitX - 76, 892); ctx.stroke();
+
+    ctx.fillStyle = "#b8ab9a";
+    ctx.font = '400 22px "PingFang SC", sans-serif';
+    ctx.fillText("四幕空间  ·  二十二件女性主题作品", 76, 942);
+    ctx.fillStyle = "#8a7e72";
+    ctx.font = '400 20px "PingFang SC", sans-serif';
+    ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", 76, 982);
+
+    // 4. Right Panel Swiss-Oriental Curatorial Foreword (宣纸底上的非对称策展序言)
+    const rx = splitX + 92;
+    const rightEdge = W - 92;
+
+    // Big serif「序」+ italic FOREWORD + right-aligned dedication
+    ctx.fillStyle = "#1b1816";
+    ctx.font = '400 88px "Songti SC", "STSong", "Noto Serif SC", serif';
+    ctx.fillText("序", rx, 178);
+
+    ctx.fillStyle = "#7a6b5c";
+    ctx.font = 'italic 24px Georgia, serif';
+    ctx.fillText("FOREWORD", rx + 4, 218);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#5c5047";
+    ctx.font = '400 26px "Songti SC", serif';
+    ctx.fillText("（写给你，也写给每一个她）", rightEdge, 172);
+
+    // Crisp hairline rule
+    ctx.strokeStyle = "#cfc3b2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(rx, 258); ctx.lineTo(rightEdge, 258); ctx.stroke();
+
+    // Left-aligned breathable curatorial text
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#241f1c";
+    ctx.font = '400 31px "PingFang SC", "Songti SC", serif';
+    const para1 = [
+      "我们并非没有力量，只是它常被“懂事、付出、忍耐”所遮蔽。",
+      "这次画展不控诉、不对立，借由丙烯、手绘与 AI，",
+      "把被压低的声音、被忽略的愿望和被搁置的自我画出来——",
+      "在这里，柔软与锋利、脆弱与倔强，都被允许如实呈现。"
+    ];
+    para1.forEach((line, i) => ctx.fillText(line, rx, 344 + i * 58));
+
+    // Short vertical accent bar + second poetic stanza
+    ctx.fillStyle = "#b33d2e";
+    ctx.fillRect(rx, 610, 4, 110);
+
+    ctx.fillStyle = "#3a2e27";
+    ctx.font = '500 32px "Songti SC", "PingFang SC", serif';
+    ctx.fillText("一声轻“嘘”，不是沉默，", rx + 26, 650);
+    ctx.fillText("是邀你放轻脚步，听见一个个“她”的小调。", rx + 26, 706);
+
+    ctx.fillStyle = "#b33d2e";
+    ctx.font = '500 32px "Songti SC", "PingFang SC", serif';
+    ctx.fillText("愿你在这些画面里，遇见他人，也照见自己。", rx, 790);
+
+    // Subtle English poetic echo
+    ctx.fillStyle = "#8a7a6a";
+    ctx.font = 'italic 22px Georgia, serif';
+    ctx.fillText("A quiet \"shh\" is never silence — it is an invitation to listen to her minor key.", rx, 846);
+
+    // Bottom museum grid footer (inspired by photo-2.jpg)
+    ctx.strokeStyle = "#cfc3b2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(rx, 892); ctx.lineTo(rightEdge, 892); ctx.stroke();
+
+    ctx.fillStyle = "#241f1c";
+    ctx.font = '500 22px "PingFang SC", sans-serif';
+    ctx.fillText("丙烯  ·  电子手绘  ·  AI 共创", rx, 942);
+    ctx.fillStyle = "#7a6b5c";
+    ctx.font = '400 20px Georgia, serif';
+    ctx.fillText("Curated by ASVA Living Spring", rx, 978);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#5c5047";
+    ctx.font = '400 22px "PingFang SC", sans-serif';
+    ctx.fillText("请沿地面光圈步入第一幕  →", rightEdge, 956);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  // Editorial Museum Finale Epilogue Wall (尾厅主题升华墙：宣纸左 × 深黑右，与序厅首尾呼应)
+  _makeFinaleWallTexture() {
+    const W = 1920, H = 1080;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d");
+
+    const splitX = 1230;
+
+    // 1. Left Warm Handmade Rice-Paper Panel
+    ctx.fillStyle = "#f4efe6";
+    ctx.fillRect(0, 0, splitX, H);
+    let seed = 8291;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < 3400; i++) {
+      const x = rand() * splitX;
+      const y = rand() * H;
+      const len = 2 + rand() * 9;
+      ctx.fillStyle = rand() > 0.5
+        ? `rgba(148, 126, 98, ${0.04 + rand() * 0.06})`
+        : `rgba(182, 160, 130, ${0.03 + rand() * 0.05})`;
+      ctx.fillRect(x, y, len, 1.2);
+    }
+
+    // 2. Right Deep Architectural Obsidian Panel (镜像呼应序厅深黑体块)
+    ctx.fillStyle = "#181716";
+    ctx.fillRect(splitX, 0, W - splitX, H);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+    ctx.lineWidth = 1.5;
+    for (let y = 0; y < H; y += 54) {
+      ctx.beginPath(); ctx.moveTo(splitX, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    for (let row = 0; row < H / 54; row++) {
+      const off = (row % 2) * 68;
+      for (let x = splitX + off; x < W; x += 136) {
+        ctx.beginPath(); ctx.moveTo(x, row * 54); ctx.lineTo(x, (row + 1) * 54); ctx.stroke();
+      }
+    }
+
+    // 3. Left Panel Curatorial Epilogue Typography
+    const lx = 90;
+    const leftEdge = splitX - 90;
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    ctx.fillStyle = "#1b1816";
+    ctx.font = '400 84px "Songti SC", "STSong", "Noto Serif SC", serif';
+    ctx.fillText("跋", lx, 174);
+
+    ctx.fillStyle = "#7a6b5c";
+    ctx.font = 'italic 24px Georgia, serif';
+    ctx.fillText("EPILOGUE · RESONANCE", lx + 4, 214);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#5c5047";
+    ctx.font = '400 25px "Songti SC", serif';
+    ctx.fillText("（尾厅 · 与序厅首尾相望）", leftEdge, 168);
+
+    ctx.strokeStyle = "#cfc3b2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(lx, 252); ctx.lineTo(leftEdge, 252); ctx.stroke();
+
+    // Elevated thematic title
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#1b1816";
+    ctx.font = '500 50px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("当小调彼此呼应，便成海与光", lx, 342);
+
+    // Body stanza 1
+    ctx.fillStyle = "#28221e";
+    ctx.font = '400 30px "PingFang SC", "Songti SC", serif';
+    const ep1 = [
+      "走过二十二幅画，我们看见的不只是曾被压低的声音，",
+      "更是一个个“她”从被观看、被定义，重新站回生命中央的瞬间。",
+      "当色彩与思索落下，柔软有了锋芒，脆弱生出了力量；",
+      "那些曾独自反复回响的小调，此刻在此彼此认出、温柔共振。"
+    ];
+    ep1.forEach((line, i) => ctx.fillText(line, lx, 424 + i * 56));
+
+    // Accent bar + closing elevation
+    ctx.fillStyle = "#b33d2e";
+    ctx.fillRect(lx, 672, 4, 108);
+
+    ctx.fillStyle = "#3a2e27";
+    ctx.font = '500 31px "Songti SC", "PingFang SC", serif';
+    ctx.fillText("走出展厅，愿你不必迎合宏大，也不再藏起真实——", lx + 26, 712);
+    ctx.fillStyle = "#b33d2e";
+    ctx.fillText("勇敢表达，成为自己的主语，照见彼此，也照亮自己。", lx + 26, 768);
+
+    ctx.fillStyle = "#8a7a6a";
+    ctx.font = 'italic 22px Georgia, serif';
+    ctx.fillText("When quiet minor keys answer one another, they become the sea and the light.", lx, 842);
+
+    ctx.strokeStyle = "#cfc3b2";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(lx, 892); ctx.lineTo(leftEdge, 892); ctx.stroke();
+
+    ctx.fillStyle = "#5c5047";
+    ctx.font = '400 22px "PingFang SC", sans-serif';
+    ctx.fillText("《嘘｜她声与共振》 · 线上当代艺术展", lx, 948);
+
+    // 4. Right Dark Architectural Panel (声波图腾 + 社群互动入口)
+    const rx = splitX + 76;
+    const panelCenter = splitX + (W - splitX) / 2;
+
+    // Vermilion seal
+    ctx.fillStyle = "#b33d2e";
+    ctx.fillRect(rx, 80, 54, 54);
+    ctx.fillStyle = "#fff9f2";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '600 17px "Songti SC", serif';
+    ctx.fillText("AS", rx + 27, 97);
+    ctx.fillText("VA", rx + 27, 117);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#a89b8c";
+    ctx.font = '400 20px Georgia, serif';
+    ctx.fillText("ASVA LIVING SPRING", rx + 72, 104);
+    ctx.fillStyle = "#7d7267";
+    ctx.font = '400 18px "PingFang SC", sans-serif';
+    ctx.fillText("艺术共创  ·  私域雅集", rx + 72, 130);
+
+    // Minimalist golden resonance wave illustration on obsidian background
+    ctx.save();
+    for (let k = 0; k < 3; k++) {
+      ctx.beginPath();
+      for (let x = rx; x <= W - 76; x += 6) {
+        const n = (x - rx) / (W - 76 - rx);
+        const env = Math.sin(n * Math.PI);
+        const y = 340 + Math.sin(n * 14 + k * 1.1) * env * (34 + k * 12);
+        if (x === rx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = k === 0 ? "rgba(219, 185, 136, 0.85)" : `rgba(219, 185, 136, ${0.42 - k * 0.1})`;
+      ctx.lineWidth = k === 0 ? 2.4 : 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f4eee4";
+    ctx.font = '400 50px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("她声回响", panelCenter, 492);
+
+    ctx.fillStyle = "#c5b296";
+    ctx.font = 'italic 23px Georgia, serif';
+    ctx.fillText("Her Voice Echoes On", panelCenter, 540);
+
+    ctx.fillStyle = "#b8ab9a";
+    ctx.font = '400 24px "PingFang SC", sans-serif';
+    ctx.fillText("领取完整电子画册 · 参与下期共创", panelCenter, 616);
+
+    // Refined vermilion CTA button on dark panel
+    const btnW = 390, btnH = 74;
+    const bx = panelCenter - btnW / 2, by = 682, r = 37;
+    ctx.beginPath();
+    ctx.moveTo(bx + r, by);
+    ctx.lineTo(bx + btnW - r, by);
+    ctx.quadraticCurveTo(bx + btnW, by, bx + btnW, by + r);
+    ctx.lineTo(bx + btnW, by + btnH - r);
+    ctx.quadraticCurveTo(bx + btnW, by + btnH, bx + btnW - r, by + btnH);
+    ctx.lineTo(bx + r, by + btnH);
+    ctx.quadraticCurveTo(bx, by + btnH, bx, by + btnH - r);
+    ctx.lineTo(bx, by + r);
+    ctx.quadraticCurveTo(bx, by, bx + r, by);
+    ctx.closePath();
+    ctx.fillStyle = "#b33d2e";
+    ctx.fill();
+
+    ctx.fillStyle = "#fffaf4";
+    ctx.textBaseline = "middle";
+    ctx.font = '500 26px "PingFang SC", sans-serif';
+    ctx.fillText("轻触此墙 · 加入艺术社群  ›", panelCenter, by + btnH / 2 + 1);
+
+    ctx.textBaseline = "alphabetic";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rx, 892); ctx.lineTo(W - 76, 892); ctx.stroke();
+
+    ctx.fillStyle = "#8a7e72";
+    ctx.font = '400 21px "PingFang SC", sans-serif';
+    ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", panelCenter, 948);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+    tex.needsUpdate = true;
+    return tex;
+  }
+
   // Generate soft radial overhead light halo for gallery wall above each painting
   _makeLightHaloTexture() {
     const c = document.createElement("canvas");
@@ -481,26 +874,16 @@ class AsvaGallery3D {
     this.scene.add(endWall);
 
     // ===== Entrance Feature Partition Wall at z = +2.5 =====
-    const introWall = new THREE.Mesh(new THREE.BoxGeometry(5.2, H - 0.35, 0.35), wallMat);
-    introWall.position.set(0, (H - 0.35) / 2, 2.5);
+    const introWall = new THREE.Mesh(new THREE.BoxGeometry(5.6, H - 0.3, 0.35), wallMat);
+    introWall.position.set(0, (H - 0.3) / 2, 2.5);
     this.scene.add(introWall);
 
-    const introTex = this._makeWallTextTexture([
-      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命", y: 82, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#b33d2e" },
-      { text: "嘘｜她声与共振", y: 174, font: '500 82px "Songti SC", "Noto Serif SC", serif', color: "#1f1916" },
-      { text: "小调，亦是发声", y: 256, font: '500 36px "Songti SC", "Noto Serif SC", serif', color: "#68584e" },
-      { text: "我们并非没有力量，只是它常被“懂事、付出、忍耐”所遮蔽。", y: 344, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "这次画展不控诉、不对立，借由丙烯、手绘与 AI，", y: 398, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "把被压低的声音、被忽略的愿望和被搁置的自我画出来。", y: 452, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "在这里，柔软与锋利、脆弱与倔强，都被允许如实呈现。", y: 506, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "一声轻“嘘”，不是沉默，是邀你放轻脚步，听见一个个“她”的小调。", y: 578, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#6b4c36" },
-      { text: "愿你在这些画面里，遇见他人，也照见自己。", y: 640, font: '500 30px "PingFang SC", "Songti SC", serif', color: "#b33d2e" }
-    ], { width: 1280, height: 720 });
+    const introTex = this._makeAtriumWallTexture();
     const introSign = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.85, 2.72),
-      new THREE.MeshBasicMaterial({ map: introTex, transparent: true })
+      new THREE.PlaneGeometry(5.32, 3.0),
+      new THREE.MeshBasicMaterial({ map: introTex })
     );
-    introSign.position.set(0, 2.38, 2.69);
+    introSign.position.set(0, 2.32, 2.69);
     this.scene.add(introSign);
 
     // ===== Inter-Room Oriental Moon-Gate Portal Dividers =====
@@ -555,24 +938,13 @@ class AsvaGallery3D {
     // Curated Sparse Sculptural Gallery Furniture
     this._buildCuratedFurniture();
 
-    // Finale Wall Thematic Epilogue Plaque at z = -83.85 (尾厅主题升华 · 与序厅首尾呼应)
-    const finTex = this._makeWallTextTexture([
-      { text: "尾厅 · 她声回响", y: 72, font: '500 26px "PingFang SC", "Songti SC", serif', color: "#b33d2e" },
-      { text: "当小调彼此呼应，便成海与光", y: 150, font: '500 58px "Songti SC", "Noto Serif SC", serif', color: "#1f1916" },
-      { text: "走过二十二幅画，我们看见的不只是曾被压低的声音，", y: 246, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "更是一个个“她”从被观看、被定义，重新站回生命中央的瞬间。", y: 298, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "当色彩与思索落下，柔软有了锋芒，脆弱生出了力量；", y: 360, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "那些曾独自反复回响的小调，此刻在此彼此认出、温柔共振。", y: 412, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#332924" },
-      { text: "走出展厅，愿你不必迎合宏大，也不再藏起真实——", y: 482, font: '500 28px "PingFang SC", "Songti SC", serif', color: "#6b4c36" },
-      { text: "勇敢表达，成为自己的主语，照见彼此，也照亮自己。", y: 536, font: '500 30px "PingFang SC", "Songti SC", serif', color: "#b33d2e" },
-      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命   ｜   轻触此墙 · 加入艺术社群", y: 622, font: '500 23px "PingFang SC", sans-serif', color: "#785f42" }
-    ], { width: 1280, height: 690, bg: "#f9f4eb", border: "#cbb189" });
-
+    // Finale Wall Thematic Epilogue Plaque at z = -83.85 (尾厅主题升华 · 宣纸左×深黑右，与序厅首尾呼应)
+    const finTex = this._makeFinaleWallTexture();
     this.finalePlaqueMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.4, 2.9),
+      new THREE.PlaneGeometry(6.0, 3.38),
       new THREE.MeshBasicMaterial({ map: finTex })
     );
-    this.finalePlaqueMesh.position.set(0, 2.22, -83.85);
+    this.finalePlaqueMesh.position.set(0, 2.28, -83.85);
     this.finalePlaqueMesh.userData = { isFinaleCommunity: true };
     this.scene.add(this.finalePlaqueMesh);
   }
