@@ -83,7 +83,7 @@ class AsvaGallery3D {
 
   _initRenderer() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -148,12 +148,11 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Generate ultra-HD Retina canvas wall typography panel (2.5x supersampled + max anisotropy)
+  // Generate crisp HD canvas wall typography panel (memory-safe for iOS/WeChat WebGL)
   _makeWallTextTexture(lines, opts = {}) {
     const logicalW = opts.width || 1024;
     const logicalH = opts.height || 512;
-    const maxTexSize = this.renderer?.capabilities?.maxTextureSize || 4096;
-    const scale = Math.min(2.5, maxTexSize / Math.max(logicalW, logicalH));
+    const scale = Math.min(1.5, 2048 / Math.max(logicalW, logicalH));
 
     const c = document.createElement("canvas");
     c.width = Math.round(logicalW * scale);
@@ -186,9 +185,10 @@ class AsvaGallery3D {
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = this.renderer?.capabilities?.getMaxAnisotropy?.() || 16;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
     tex.needsUpdate = true;
     return tex;
   }
@@ -1175,13 +1175,13 @@ class AsvaGallery3D {
     this.scene.add(this.reticleGroup);
   }
 
-  // Wall paper placard texture with clear vermilion '与作者互动' button (3x Retina Ultra-HD)
+  // Wall paper placard texture with clear vermilion '与作者互动' button (crisp & iOS VRAM-safe)
   _makePlacardTexture(work) {
     const W = 540, H = 360;
-    const scale = 3;
+    const scale = 1.5;
     const canvas = document.createElement("canvas");
-    canvas.width = W * scale;
-    canvas.height = H * scale;
+    canvas.width = Math.round(W * scale);
+    canvas.height = Math.round(H * scale);
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
     ctx.imageSmoothingEnabled = true;
@@ -1234,9 +1234,10 @@ class AsvaGallery3D {
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = this.renderer?.capabilities?.getMaxAnisotropy?.() || 16;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
     tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
     tex.needsUpdate = true;
     return tex;
   }
