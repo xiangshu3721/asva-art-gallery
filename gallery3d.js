@@ -82,8 +82,9 @@ class AsvaGallery3D {
   }
 
   _initRenderer() {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const isMobile = window.innerWidth < 900;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1419,36 +1420,31 @@ class AsvaGallery3D {
       group.add(placardMesh);
       this.artworkMeshes.push(placardMesh);
 
-      // Load real artwork image & resize frame to true aspect ratio!
-      loader.load(work.image, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
-        artMat.map = tex;
-        artMat.needsUpdate = true;
+      // Assign lightweight warm placeholder immediately so frame never looks broken while loading
+      if (!this._loadingPlaceholderTex) {
+        this._loadingPlaceholderTex = this._makeLoadingPlaceholderTexture();
+      }
+      artMat.map = this._loadingPlaceholderTex;
+      artMat.needsUpdate = true;
 
-        const img = tex.image;
-        if (img && img.width && img.height) {
-          const aspect = img.width / img.height;
-          let targetH = 1.75;
-          let targetW = targetH * aspect;
-          if (targetW > 2.65) {
-            targetW = 2.65;
-            targetH = targetW / aspect;
-          }
-          artMesh.geometry.dispose();
-          artMesh.geometry = new THREE.PlaneGeometry(targetW, targetH);
-
-          frameOuter.geometry.dispose();
-          frameOuter.geometry = new THREE.BoxGeometry(targetW + 0.16, targetH + 0.16, 0.06);
-
-          matBoard.geometry.dispose();
-          matBoard.geometry = new THREE.BoxGeometry(targetW + 0.06, targetH + 0.06, 0.07);
-
-          hitPad.geometry.dispose();
-          hitPad.geometry = new THREE.PlaneGeometry(targetW + 0.36, targetH + 0.36);
-
-          placardMesh.position.x = targetW / 2 + 0.56;
-        }
+      // Enqueue lightweight 3D wall thumbnail (assets/thumbs/work-XX.jpg, ~55KB) into priority queue
+      if (!this.artworkLoadQueue) {
+        this.artworkLoadQueue = [];
+        this.artworkActiveLoads = 0;
+        this.artworkLoader = loader;
+      }
+      const thumbUrl = work.image.replace("assets/", "assets/thumbs/");
+      this.artworkLoadQueue.push({
+        z: slot.z,
+        thumbUrl,
+        fallbackUrl: work.image,
+        artMat,
+        artMesh,
+        frameOuter,
+        matBoard,
+        hitPad,
+        placardMesh,
+        retries: 0
       });
 
       // Compute ideal standing viewpoint in front of this painting
@@ -1464,6 +1460,105 @@ class AsvaGallery3D {
         wallPos: new THREE.Vector3(wallX, 2.02, slot.z)
       });
     });
+
+    // Kick off prioritized artwork loading (max 3 concurrent, closest to viewer first)
+    this._pumpArtworkLoadQueue();
+  }
+
+  _makeLoadingPlaceholderTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#f3ede3";
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.strokeStyle = "#ded3c2";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(18, 18, 220, 220);
+    ctx.fillStyle = "#9c8f82";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = '400 18px "Songti SC", "PingFang SC", sans-serif';
+    ctx.fillText("画作展陈中…", 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    return tex;
+  }
+
+  _pumpArtworkLoadQueue() {
+    const maxConcurrent = 3;
+    while (this.artworkActiveLoads < maxConcurrent && this.artworkLoadQueue && this.artworkLoadQueue.length > 0) {
+      // Pick the unloaded artwork closest to the viewer's current/target Z position
+      const focusZ = this.targetPos ? this.targetPos.z : 0;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < this.artworkLoadQueue.length; i++) {
+        const d = Math.abs(this.artworkLoadQueue[i].z - focusZ);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      const job = this.artworkLoadQueue.splice(bestIdx, 1)[0];
+      this.artworkActiveLoads++;
+
+      const baseUrl = job.retries >= 2 ? job.fallbackUrl : job.thumbUrl;
+      const loadUrl = job.retries > 0 ? `${baseUrl}?r=${job.retries}` : baseUrl;
+
+      this.artworkLoader.load(
+        loadUrl,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.generateMipmaps = false;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.anisotropy = Math.min(4, this.renderer?.capabilities?.getMaxAnisotropy?.() || 2);
+          job.artMat.map = tex;
+          job.artMat.needsUpdate = true;
+
+          const img = tex.image;
+          if (img && img.width && img.height) {
+            const aspect = img.width / img.height;
+            let targetH = 1.75;
+            let targetW = targetH * aspect;
+            if (targetW > 2.65) {
+              targetW = 2.65;
+              targetH = targetW / aspect;
+            }
+            job.artMesh.geometry.dispose();
+            job.artMesh.geometry = new THREE.PlaneGeometry(targetW, targetH);
+
+            job.frameOuter.geometry.dispose();
+            job.frameOuter.geometry = new THREE.BoxGeometry(targetW + 0.16, targetH + 0.16, 0.06);
+
+            job.matBoard.geometry.dispose();
+            job.matBoard.geometry = new THREE.BoxGeometry(targetW + 0.06, targetH + 0.06, 0.07);
+
+            job.hitPad.geometry.dispose();
+            job.hitPad.geometry = new THREE.PlaneGeometry(targetW + 0.36, targetH + 0.36);
+
+            job.placardMesh.position.x = targetW / 2 + 0.56;
+          }
+
+          this.artworkActiveLoads--;
+          this._pumpArtworkLoadQueue();
+        },
+        undefined,
+        () => {
+          this.artworkActiveLoads--;
+          if (job.retries < 3) {
+            job.retries++;
+            setTimeout(() => {
+              this.artworkLoadQueue.push(job);
+              this._pumpArtworkLoadQueue();
+            }, 600 * job.retries);
+          }
+          this._pumpArtworkLoadQueue();
+        }
+      );
+    }
   }
 
   // Floating 3D Golden Silk Acoustic Wave Sculpture in Room 4 (第四幕中央声波共振装置)
@@ -2011,6 +2106,7 @@ class AsvaGallery3D {
 
   _animate() {
     requestAnimationFrame(() => this._animate());
+    if (document.hidden) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
 

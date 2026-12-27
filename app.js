@@ -177,7 +177,7 @@
     state.activeIndex = idx;
     const thumbImg = $("panelThumbImg");
     if (thumbImg) {
-      thumbImg.src = work.image;
+      thumbImg.src = work.image.replace("assets/", "assets/thumbs/");
       thumbImg.alt = `${work.title} — ${work.artist}`;
     }
     placardNum.textContent = `NO. ${work.id} · ${String(idx + 1).padStart(2, "0")}/${DATA.artworks.length}`;
@@ -248,8 +248,9 @@
       const act = DATA.acts.find((a) => a.id === w.act);
       const card = document.createElement("article");
       card.className = "overview-card";
+      const thumbSrc = w.image.replace("assets/", "assets/thumbs/");
       card.innerHTML = `
-        <div class="overview-thumb"><img src="${w.image}" alt="${w.title}" loading="lazy"></div>
+        <div class="overview-thumb"><img src="${thumbSrc}" alt="${w.title}" loading="lazy" decoding="async"></div>
         <div class="overview-meta">
           <div class="overview-meta-top">
             <span>NO. ${w.id} · ${act ? act.roman : ""}</span>
@@ -323,7 +324,8 @@
     matches.forEach((w) => {
       const rec = document.createElement("div");
       rec.className = "ai-rec-card";
-      rec.innerHTML = `<img src="${w.image}" alt="${w.title}"><div><h4>NO.${w.id}《${w.title}》· ${w.artist}</h4><p>${w.aiNote.slice(0, 32)}…</p></div>`;
+      const thumbSrc = w.image.replace("assets/", "assets/thumbs/");
+      rec.innerHTML = `<img src="${thumbSrc}" alt="${w.title}" loading="lazy" decoding="async"><div><h4>NO.${w.id}《${w.title}》· ${w.artist}</h4><p>${w.aiNote.slice(0, 32)}…</p></div>`;
       rec.addEventListener("click", () => {
         const idx = DATA.artworks.findIndex((item) => item.id === w.id);
         closeAiDrawer();
