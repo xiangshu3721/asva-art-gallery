@@ -556,18 +556,24 @@ class AsvaGallery3D {
     // Curated Sparse Sculptural Gallery Furniture (inspired by reference photos)
     this._buildCuratedFurniture();
 
-    // Finale Wall Community Plaque at z = -83.85
+    // Finale Wall Thematic Epilogue Plaque at z = -83.85 (尾厅主题升华 · 与序厅首尾呼应)
     const finTex = this._makeWallTextTexture([
-      { text: "ASVA 活泉 · 微信艺术社群", y: 120, font: '400 48px "Songti SC", serif', color: "#b33d2e" },
-      { text: "愿你在每一件作品前，听见只属于自己的共振", y: 225, font: '400 28px "Songti SC", serif', color: "#2c2421" },
-      { text: "点击此处 · 领取专属共振电子藏票 & 加入艺术雅集", y: 325, font: '400 24px "Songti SC", serif', color: "#8c7252" }
-    ], { width: 1024, height: 420, bg: "#fbf7f0", border: "#cbb189" });
+      { text: "尾厅 · 她声回响", y: 74, font: '400 24px "Songti SC", serif', color: "#b33d2e" },
+      { text: "当小调彼此呼应，便成海与光", y: 152, font: '400 54px "Songti SC", serif', color: "#2c2421" },
+      { text: "走过二十二幅画，我们看见的不只是曾被压低的声音，", y: 248, font: '400 25px "Songti SC", serif', color: "#4d413b" },
+      { text: "更是一个个“她”从被观看、被定义，重新站回生命中央的瞬间。", y: 298, font: '400 25px "Songti SC", serif', color: "#4d413b" },
+      { text: "当色彩与思索落下，柔软有了锋芒，脆弱生出了力量；", y: 358, font: '400 25px "Songti SC", serif', color: "#4d413b" },
+      { text: "那些曾独自反复回响的小调，此刻在此彼此认出、温柔共振。", y: 408, font: '400 25px "Songti SC", serif', color: "#4d413b" },
+      { text: "走出展厅，愿你不必迎合宏大，也不再藏起真实——", y: 478, font: '400 26px "Songti SC", serif', color: "#7d5d46" },
+      { text: "勇敢表达，成为自己的主语，照见彼此，也照亮自己。", y: 530, font: '400 27px "Songti SC", serif', color: "#b33d2e" },
+      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命   ｜   轻触此墙 · 加入艺术社群", y: 618, font: '400 21px sans-serif', color: "#8c7252" }
+    ], { width: 1280, height: 690, bg: "#f9f4eb", border: "#cbb189" });
 
     this.finalePlaqueMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.2, 2.15),
+      new THREE.PlaneGeometry(5.4, 2.9),
       new THREE.MeshBasicMaterial({ map: finTex })
     );
-    this.finalePlaqueMesh.position.set(0, 2.15, -83.85);
+    this.finalePlaqueMesh.position.set(0, 2.22, -83.85);
     this.finalePlaqueMesh.userData = { isFinaleCommunity: true };
     this.scene.add(this.finalePlaqueMesh);
   }
