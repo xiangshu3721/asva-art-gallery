@@ -348,10 +348,11 @@ class AsvaGallery3D {
     this.scene.add(introWall);
 
     const introTex = this._makeWallTextTexture([
-      { text: "ASVA 活泉 · 线上艺术画廊", y: 118, font: '400 26px "Songti SC", serif', color: "#b33d2e" },
-      { text: "嘘｜她声与共振", y: 225, font: '400 72px "Songti SC", serif', color: "#2c2421" },
-      { text: "小调，也是一种发声", y: 315, font: '400 30px "Songti SC", serif', color: "#7a6a60" },
-      { text: "HUSH · HER VOICE & RESONANCE", y: 392, font: '400 20px Georgia, serif', color: "#b89867" }
+      { text: "ASVA 活泉 · 用艺术点亮爱与美的生命", y: 108, font: '400 24px "Songti SC", serif', color: "#b33d2e" },
+      { text: "嘘｜她声与共振", y: 208, font: '400 72px "Songti SC", serif', color: "#2c2421" },
+      { text: "小调，亦是发声", y: 294, font: '400 32px "Songti SC", serif', color: "#7a6a60" },
+      { text: "一声轻“嘘”，不是沉默，是邀你放轻脚步，安静倾听", y: 368, font: '400 24px "Songti SC", serif', color: "#8c7a6b" },
+      { text: "愿你在这些画面里，遇见他人，也照见自己", y: 422, font: '400 22px "Songti SC", serif', color: "#b89867" }
     ]);
     const introSign = new THREE.Mesh(
       new THREE.PlaneGeometry(4.1, 2.05),
