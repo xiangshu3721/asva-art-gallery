@@ -1831,7 +1831,7 @@ class AsvaGallery3D {
       new THREE.MeshBasicMaterial({ map: placardTex })
     );
     placardMesh.position.set(artW / 2 + 0.56, -0.32, 0.02);
-    placardMesh.userData = { isQrArtwork: true };
+    placardMesh.userData = { isQrPlacard: true };
     group.add(placardMesh);
 
     this.artworkMeshes.push(frameOuter, matBoard, artMesh, hitPad, placardMesh);
@@ -2489,13 +2489,26 @@ class AsvaGallery3D {
     }
 
     // 2. Check Artwork or Wall Placard click:
-    //    - Click final QR artwork -> open WeChat QR modal for instant long-press scanning
+    //    - Click final QR artwork canvas -> Pure Viewing Mode (glide to front of painting, NO popup)
+    //    - Click final QR wall placard ('与作者互动') -> open WeChat QR modal
     //    - Click anywhere on painting/frame -> Pure Viewing Mode (NO bottom popup by default)
     //    - Click wall paper placard ('与作者互动') -> Glide & open bottom/side popup!
     const artHits = this.raycaster.intersectObjects(this.artworkMeshes);
     if (artHits.length > 0 && artHits[0].distance < 42) {
-      if (artHits[0].object.userData.isQrArtwork) {
+      const qrPlacardHit = artHits.find((h) => h.distance < 42 && h.object.userData.isQrPlacard);
+      if (qrPlacardHit) {
         if (this.cb.onOpenWechat) this.cb.onOpenWechat();
+        return;
+      }
+      if (artHits[0].object.userData.isQrArtwork) {
+        this.autoTour = false;
+        if (this.cb.onAutoTourStop) this.cb.onAutoTourStop();
+        const isPortrait = window.innerWidth < window.innerHeight;
+        const viewDist = isPortrait ? 3.25 : 2.95;
+        this.targetPos.set(5.93 - viewDist, this.eyeHeight, -81.0);
+        this.targetYaw = -Math.PI / 2;
+        this.targetPitch = 0.03;
+        this.isGliding = true;
         return;
       }
       // If user tapped directly on a placard, prioritize it even if overlapping padded art hit-area
