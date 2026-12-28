@@ -253,15 +253,13 @@ class AsvaGallery3D {
     ctx.stroke();
     ctx.restore();
 
-    // 3. Left Panel Editorial Typography (with real ASVA logo)
+    // 3. Left Panel Editorial Typography (with real ASVA logo + ASVA wordmark)
     ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f2ebe0";
+    ctx.font = '500 44px Georgia, "Times New Roman", serif';
+    ctx.fillText("ASVA", 158, 149);
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#a89b8c";
-    ctx.font = '400 20px Georgia, serif';
-    ctx.fillText("CONTEMPORARY ART EXHIBITION", 156, 144);
-    ctx.fillStyle = "#7d7267";
-    ctx.font = '400 19px "PingFang SC", sans-serif';
-    ctx.fillText("2026  ·  ONLINE 3D GALLERY", 156, 174);
 
     // Sculptural hero character「嘘」
     ctx.fillStyle = "#f6f0e6";
@@ -488,13 +486,11 @@ class AsvaGallery3D {
     const panelCenter = splitX + (W - splitX) / 2;
 
     ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f2ebe0";
+    ctx.font = '500 36px Georgia, "Times New Roman", serif';
+    ctx.fillText("ASVA", rx + 72, 103);
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#a89b8c";
-    ctx.font = '400 18px Georgia, serif';
-    ctx.fillText("ASVA LIVING SPRING", rx + 70, 98);
-    ctx.fillStyle = "#7d7267";
-    ctx.font = '400 17px "PingFang SC", sans-serif';
-    ctx.fillText("艺术共创  ·  私域雅集", rx + 70, 122);
 
     // Minimalist golden resonance wave illustration on obsidian background
     ctx.save();
