@@ -1188,8 +1188,11 @@ class AsvaGallery3D {
       this.scene.add(g);
     };
 
-    // Keep Room 2 (z = -30) as the signature Collector Salon Island with Vermilion Red Lounge Chair!
-    // (Room 1 & Room 3 center islands are upgraded to classical marble Goddess Sculptures!)
+    // 1. Room 1 (z = -8.5): Simple restrained cream bouclé gallery sofa on a woven rug
+    addRug(0, -8.5, 3.0, 2.4);
+    addBoucleSofa(0, -8.5, 0.14);
+
+    // 2. Room 2 (z = -30): Signature Collector Salon Island with Vermilion Red Lounge Chair!
     addRug(0, -30.0, 4.3, 4.6);
     addBlackArchSofa(-1.38, -30.0, 0.08);
     addTimberGlassTable(0.02, -30.0);
