@@ -511,19 +511,34 @@ class AsvaGallery3D {
     ctx.textAlign = "center";
     ctx.fillStyle = "#f4eee4";
     ctx.font = '400 44px "Songti SC", "Noto Serif SC", serif';
-    ctx.fillText("她声回响", panelCenter, 390);
+    ctx.fillText("她声回响", panelCenter, 368);
 
     ctx.fillStyle = "#c5b296";
-    ctx.font = 'italic 21px Georgia, serif';
-    ctx.fillText("Her Voice Echoes On", panelCenter, 430);
+    ctx.font = 'italic 20px Georgia, serif';
+    ctx.fillText("Her Voice Echoes On", panelCenter, 404);
+
+    // Spring Festival Offline Exhibition Teaser Badge (春节线下展预告提醒)
+    const noticeW = 520, noticeH = 58;
+    const nx = panelCenter - noticeW / 2, ny = 442;
+    ctx.fillStyle = "rgba(219, 185, 136, 0.14)";
+    ctx.fillRect(nx, ny, noticeW, noticeH);
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.65)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(nx, ny, noticeW, noticeH);
+
+    ctx.fillStyle = "#f0d4a4";
+    ctx.textBaseline = "middle";
+    ctx.font = '500 24px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("✦  春节期间，敬请期待线下艺术展！", panelCenter, ny + noticeH / 2 + 1);
+    ctx.textBaseline = "alphabetic";
 
     ctx.fillStyle = "#b8ab9a";
-    ctx.font = '400 22px "PingFang SC", sans-serif';
-    ctx.fillText("领取完整电子画册 · 参与下期共创", panelCenter, 492);
+    ctx.font = '400 21px "PingFang SC", sans-serif';
+    ctx.fillText("扫码参加线上社群互动共创 · 领取电子画册", panelCenter, 540);
 
     // Refined vermilion CTA button on dark panel
-    const btnW = 360, btnH = 64;
-    const bx = panelCenter - btnW / 2, by = 542, r = 32;
+    const btnW = 360, btnH = 62;
+    const bx = panelCenter - btnW / 2, by = 574, r = 31;
     ctx.beginPath();
     ctx.moveTo(bx + r, by);
     ctx.lineTo(bx + btnW - r, by);
@@ -1456,8 +1471,179 @@ class AsvaGallery3D {
       });
     });
 
+    // Add final interactive framed QR artwork at the end of Act IV (最后一幅特展画作：微信二维码互动共创)
+    this._buildQrFinaleArtwork(frameMat, backingMat, haloTex);
+
     // Kick off prioritized artwork loading (max 3 concurrent, closest to viewer first)
     this._pumpArtworkLoadQueue();
+  }
+
+  _buildQrFinaleArtwork(frameMat, backingMat, haloTex) {
+    const group = new THREE.Group();
+    // Hang right after the last Act IV paintings on the right wall, facing into the room before the Finale Wall
+    group.position.set(5.93, 2.02, -81.0);
+    group.rotation.y = -Math.PI / 2;
+    this.scene.add(group);
+
+    const haloMat = new THREE.MeshBasicMaterial({
+      map: haloTex,
+      transparent: true,
+      opacity: 0.58,
+      depthWrite: false
+    });
+    this.spotlightHalos.push(haloMat);
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.9), haloMat);
+    halo.position.set(0, 0.55, 0.01);
+    group.add(halo);
+
+    const artW = 1.48, artH = 1.82;
+    const frameOuter = new THREE.Mesh(new THREE.BoxGeometry(artW + 0.16, artH + 0.16, 0.06), frameMat);
+    frameOuter.position.z = 0.03;
+    frameOuter.userData = { isQrArtwork: true };
+    group.add(frameOuter);
+
+    const matBoard = new THREE.Mesh(new THREE.BoxGeometry(artW + 0.06, artH + 0.06, 0.07), backingMat);
+    matBoard.position.z = 0.035;
+    matBoard.userData = { isQrArtwork: true };
+    group.add(matBoard);
+
+    const qrTex = this._makeQrArtworkTexture();
+    const artMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(artW, artH),
+      new THREE.MeshBasicMaterial({ map: qrTex })
+    );
+    artMesh.position.z = 0.075;
+    artMesh.userData = { isQrArtwork: true };
+    group.add(artMesh);
+
+    const hitPad = new THREE.Mesh(
+      new THREE.PlaneGeometry(artW + 0.36, artH + 0.36),
+      new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+    );
+    hitPad.position.z = 0.085;
+    hitPad.userData = { isQrArtwork: true };
+    group.add(hitPad);
+
+    // Adjacent wall placard for the QR artwork
+    const placardTex = this._makePlacardTexture({
+      id: "23",
+      medium: "互动共创",
+      title: "下一幅，由你共创",
+      artist: "ASVA 微信艺术社群",
+      size: ""
+    });
+    const placardMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.82, 0.54),
+      new THREE.MeshBasicMaterial({ map: placardTex })
+    );
+    placardMesh.position.set(artW / 2 + 0.56, -0.32, 0.02);
+    placardMesh.userData = { isQrArtwork: true };
+    group.add(placardMesh);
+
+    this.artworkMeshes.push(frameOuter, matBoard, artMesh, hitPad, placardMesh);
+  }
+
+  _makeQrArtworkTexture() {
+    const W = 760, H = 940;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d");
+
+    // Warm museum print background
+    ctx.fillStyle = "#faf5ec";
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#d8c7af";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#b33d2e";
+    ctx.font = '500 24px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("ASVA 活泉 · 第 23 件特别展品", W / 2, 86);
+
+    ctx.fillStyle = "#1f1916";
+    ctx.font = '500 42px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("扫码参加线上社群互动共创", W / 2, 148);
+
+    // Crisp white QR mount box
+    const qrSize = 440;
+    const qx = (W - qrSize) / 2, qy = 212;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(qx - 18, qy - 18, qrSize + 36, qrSize + 36);
+    ctx.strokeStyle = "#e2d6c3";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(qx - 18, qy - 18, qrSize + 36, qrSize + 36);
+
+    // Draw clean artistic placeholder QR immediately (replaced automatically if assets/wechat-qr.png exists)
+    const drawPlaceholderQr = () => {
+      const s = qrSize / 100;
+      ctx.save();
+      ctx.translate(qx, qy);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, qrSize, qrSize);
+      ctx.fillStyle = "#241e1b";
+      const rect = (x, y, w, h) => ctx.fillRect(x * s, y * s, w * s, h * s);
+      // 3 finder squares
+      [[8,8],[68,8],[8,68]].forEach(([fx, fy]) => {
+        ctx.fillStyle = "#241e1b"; rect(fx, fy, 24, 24);
+        ctx.fillStyle = "#ffffff"; rect(fx + 4, fy + 4, 16, 16);
+        ctx.fillStyle = "#241e1b"; rect(fx + 8, fy + 8, 8, 8);
+      });
+      // Decorative QR modules
+      ctx.fillStyle = "#241e1b";
+      [
+        [38,10,6,6],[50,10,6,12],[44,22,12,6],[38,30,6,6],
+        [10,40,12,6],[28,40,6,18],[14,52,10,6],[10,58,6,6],
+        [68,40,12,6],[84,40,8,12],[68,54,18,6],[82,58,10,6],
+        [40,68,10,6],[56,68,6,16],[40,80,12,10],[50,86,10,6],
+        [70,70,10,10],[84,74,8,16],[68,84,12,8],[38,56,6,8]
+      ].forEach(([mx, my, mw, mh]) => rect(mx, my, mw, mh));
+      // Center ASVA badge
+      ctx.fillStyle = "#b33d2e";
+      rect(39, 39, 22, 22);
+      ctx.fillStyle = "#fffaf4";
+      ctx.font = `600 ${Math.round(9 * s)}px "Songti SC", serif`;
+      ctx.fillText("ASVA", 50 * s, 50.5 * s);
+      ctx.restore();
+    };
+    drawPlaceholderQr();
+
+    // Prompt lines below QR
+    ctx.fillStyle = "#3a2e27";
+    ctx.font = '500 28px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("加入 ASVA 艺术雅集 · 领取电子画册", W / 2, 738);
+
+    ctx.fillStyle = "#7a6b5c";
+    ctx.font = '400 23px "PingFang SC", sans-serif';
+    ctx.fillText("轻触此画放大二维码 · 微信内长按即可识别入群", W / 2, 792);
+
+    ctx.fillStyle = "#b33d2e";
+    ctx.font = '500 22px "PingFang SC", sans-serif';
+    ctx.fillText("✦ 春节期间，敬请期待线下艺术展 ✦", W / 2, 856);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = false;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
+    tex.needsUpdate = true;
+
+    // If real assets/wechat-qr.png is present, draw it crisp inside the frame automatically!
+    if (this.data?.wechatQrUrl) {
+      const qrImg = new Image();
+      qrImg.onload = () => {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(qx, qy, qrSize, qrSize);
+        ctx.drawImage(qrImg, qx, qy, qrSize, qrSize);
+        tex.needsUpdate = true;
+      };
+      qrImg.src = this.data.wechatQrUrl;
+    }
+
+    return tex;
   }
 
   _makeLoadingPlaceholderTexture() {
@@ -2009,10 +2195,15 @@ class AsvaGallery3D {
     }
 
     // 2. Check Artwork or Wall Placard click:
+    //    - Click final QR artwork -> open WeChat QR modal for instant long-press scanning
     //    - Click anywhere on painting/frame -> Pure Viewing Mode (NO bottom popup by default)
     //    - Click wall paper placard ('与作者互动') -> Glide & open bottom/side popup!
     const artHits = this.raycaster.intersectObjects(this.artworkMeshes);
     if (artHits.length > 0 && artHits[0].distance < 42) {
+      if (artHits[0].object.userData.isQrArtwork) {
+        if (this.cb.onOpenWechat) this.cb.onOpenWechat();
+        return;
+      }
       // If user tapped directly on a placard, prioritize it even if overlapping padded art hit-area
       const placardHit = artHits.find((h) => h.distance < 42 && h.object.userData.isPlacard);
       const chosen = placardHit || artHits[0];
