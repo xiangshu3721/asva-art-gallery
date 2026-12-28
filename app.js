@@ -475,15 +475,24 @@
   }
 
   // ========== 9. Event Wiring ==========
-  enterGalleryBtn.addEventListener("click", () => {
-    prologue.classList.add("is-hidden");
+  // 无入馆遮罩，打开直接进入 3D 展厅；在用户首次轻触/操作时自动解锁并开启舒缓轻音乐
+  let bgmAutoUnlocked = false;
+  const unlockBgmOnFirstGesture = (e) => {
+    if (bgmAutoUnlocked) return;
+    if (e.target && e.target.closest && e.target.closest("#bgmToggleBtn")) {
+      bgmAutoUnlocked = true;
+      return;
+    }
+    bgmAutoUnlocked = true;
     audio.startBgm();
-    audio.playGentleChime(523.25);
-    // Stay in Atrium (序厅) with a gentle welcoming step forward
-    setTimeout(() => gallery3d.jumpToAct(0), 180);
-  });
+  };
+  window.addEventListener("pointerdown", unlockBgmOnFirstGesture, { once: true });
+  window.addEventListener("keydown", unlockBgmOnFirstGesture, { once: true });
 
-  bgmToggleBtn.addEventListener("click", () => audio.toggleBgm());
+  bgmToggleBtn.addEventListener("click", () => {
+    bgmAutoUnlocked = true;
+    audio.toggleBgm();
+  });
   viewModeBtn.addEventListener("click", () => {
     if (overviewView.classList.contains("is-visible")) closeOverview();
     else openOverview();
