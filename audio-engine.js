@@ -26,6 +26,11 @@ class AsvaAudioEngine {
     this.hasCustomBgm = false;
     this.bgmChecked = false;
 
+    // iOS Silent-Switch Bypass: HTML5 <audio> playback channel keeper
+    // (iOS Web Audio defaults to Ambient session and gets muted by physical silent switch;
+    //  setting audioSession="playback" + playing a silent <audio> flips iOS to Playback session!)
+    this.iosPlaybackKeeper = null;
+
     // Felt-Piano Sequencer State
     this.seqTimer = null;
     this.barIndex = 0;
@@ -42,6 +47,37 @@ class AsvaAudioEngine {
     this.onVoiceStateChange = null;
     this.onVoiceProgress = null;
     this.onBgmStateChange = null;
+  }
+
+  _activateIosPlaybackChannel() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch {}
+
+    try {
+      if (!this.iosPlaybackKeeper) {
+        const el = document.createElement("audio");
+        // Tiny valid silent WAV (~44 bytes) that flips iOS Safari/WeChat audio session to Playback
+        el.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        el.loop = true;
+        el.setAttribute("playsinline", "");
+        el.setAttribute("webkit-playsinline", "");
+        el.volume = 0.01;
+        this.iosPlaybackKeeper = el;
+      }
+      const p = this.iosPlaybackKeeper.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } catch {}
+  }
+
+  _pauseIosPlaybackChannel() {
+    try {
+      if (this.iosPlaybackKeeper && !this.iosPlaybackKeeper.paused) {
+        this.iosPlaybackKeeper.pause();
+      }
+    } catch {}
   }
 
   async checkCustomBgm() {
@@ -114,6 +150,8 @@ class AsvaAudioEngine {
   }
 
   async startBgm() {
+    // Must run synchronously inside user gesture to bypass iPhone physical silent switch!
+    this._activateIosPlaybackChannel();
     this.ensureContext();
     await this.checkCustomBgm();
 
@@ -141,6 +179,7 @@ class AsvaAudioEngine {
   stopBgm() {
     if (!this.isBgmPlaying) return;
     this.isBgmPlaying = false;
+    this._pauseIosPlaybackChannel();
 
     if (this.hasCustomBgm && this.customBgmEl) {
       this.customBgmEl.pause();
