@@ -1188,32 +1188,326 @@ class AsvaGallery3D {
       this.scene.add(g);
     };
 
-    // 1. Room 1 (z = -8.5): Cognac Togo Leather Lounge Pair + Smoked Glass Coffee Table (angled conversationally)
-    addRug(0, -8.5, 3.6, 3.4);
-    addTogoLeatherSofa(-1.12, -7.85, 0.62);
-    addSmokedGlassTable(0.02, -8.55);
-    addTogoLeatherSofa(1.08, -9.15, -2.38);
-
-    // 2. Room 2 (z = -30): Collector Salon Island with Signature Vermilion Red Lounge Chair!
+    // Keep Room 2 (z = -30) as the signature Collector Salon Island with Vermilion Red Lounge Chair!
+    // (Room 1 & Room 3 center islands are upgraded to classical marble Goddess Sculptures!)
     addRug(0, -30.0, 4.3, 4.6);
     addBlackArchSofa(-1.38, -30.0, 0.08);
     addTimberGlassTable(0.02, -30.0);
-    // Striking vermilion red sculptural chair angled organically toward the salon table
     addSlattedLoungeChair(1.42, -29.8, -0.42, redLacquerMat);
     const totem = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.68, 0.22), blackWoodMat);
     totem.position.set(1.15, 0.34, -31.55);
     this.scene.add(totem);
 
-    // 3. Room 3 (z = -53): Warm Cream Bouclé Sofa + Angled Matte Black Lounge Chair + Ceramic Accent
-    addRug(0, -53.0, 4.0, 3.6);
-    addBoucleSofa(-0.55, -53.8, 0.22);
-    addSlattedLoungeChair(1.18, -52.2, 2.38, blackWoodMat);
-    const sideBlock = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.32), rawTimberMat);
-    sideBlock.position.set(-1.35, 0.23, -52.3);
-    this.scene.add(sideBlock);
-    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 0.22, 16), ceramicMat);
-    vase.position.set(-1.35, 0.57, -52.3);
-    this.scene.add(vase);
+    // Build 4 Museum-Grade Classical White Marble Goddess Sculptures
+    this._buildGoddessSculptures();
+  }
+
+  // Classical & Neo-Classical Carrara Marble Goddess Sculptures (维纳斯、胜利女神、缪斯女神、月光女神)
+  _buildGoddessSculptures() {
+    const marbleMat = new THREE.MeshStandardMaterial({
+      color: 0xf7f3ec,
+      roughness: 0.28,
+      metalness: 0.04
+    });
+    const draperyMat = new THREE.MeshStandardMaterial({
+      color: 0xf2ece2,
+      roughness: 0.36,
+      metalness: 0.03
+    });
+    const plinthStoneMat = new THREE.MeshStandardMaterial({
+      color: 0xe6dfd3,
+      roughness: 0.68,
+      metalness: 0.04
+    });
+    const plinthDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x201e1c,
+      roughness: 0.45,
+      metalness: 0.12
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xd8b47c,
+      roughness: 0.24,
+      metalness: 0.78
+    });
+
+    // Helper: Museum Pedestal Plinth (square stepped or cylindrical fluted)
+    const createPlinth = (height = 0.92, style = "stepped") => {
+      const p = new THREE.Group();
+      if (style === "fluted") {
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.5, 0.12, 24), plinthStoneMat);
+        base.position.y = 0.06;
+        p.add(base);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.37, height - 0.22, 20), plinthStoneMat);
+        shaft.position.y = 0.12 + (height - 0.22) / 2;
+        p.add(shaft);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.1, 24), plinthStoneMat);
+        cap.position.y = height - 0.05;
+        p.add(cap);
+      } else if (style === "obsidian") {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.1, 0.84), plinthDarkMat);
+        base.position.y = 0.05;
+        p.add(base);
+        const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.66, height - 0.18, 0.66), plinthDarkMat);
+        shaft.position.y = 0.1 + (height - 0.18) / 2;
+        p.add(shaft);
+        const top = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 0.74), plinthStoneMat);
+        top.position.y = height - 0.04;
+        p.add(top);
+      } else {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.12, 0.96), plinthStoneMat);
+        base.position.y = 0.06;
+        p.add(base);
+        const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.72, height - 0.2, 0.72), plinthStoneMat);
+        shaft.position.y = 0.12 + (height - 0.2) / 2;
+        p.add(shaft);
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.82), plinthStoneMat);
+        cap.position.y = height - 0.04;
+        p.add(cap);
+      }
+      // Subtle brass museum nameplate on front of plinth
+      const plate = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.07, 0.015), goldMat);
+      plate.position.set(0, height * 0.66, style === "fluted" ? 0.37 : 0.365);
+      p.add(plate);
+      return p;
+    };
+
+    // Helper: Graceful Classical Draped Female Figure via smooth LatheGeometry + sculpted torso & chignon head
+    const buildClassicalBody = (opts = {}) => {
+      const fig = new THREE.Group();
+
+      // 1. Flowing carved marble draped skirt (himation) with organic flared silhouette
+      const skirtPts = [
+        new THREE.Vector2(0.27, 0.0),
+        new THREE.Vector2(0.24, 0.16),
+        new THREE.Vector2(0.21, 0.36),
+        new THREE.Vector2(0.22, 0.56),
+        new THREE.Vector2(0.245, 0.74),
+        new THREE.Vector2(0.215, 0.88),
+        new THREE.Vector2(0.155, 0.96)
+      ];
+      const skirtGeo = new THREE.LatheGeometry(skirtPts, 28);
+      const skirt = new THREE.Mesh(skirtGeo, draperyMat);
+      skirt.scale.set(1.0, 1.0, 0.84);
+      fig.add(skirt);
+
+      // Sculpted draped sash fold wrapping diagonally around hips (iconic Venus de Milo drapery!)
+      const sash = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.042, 12, 28), draperyMat);
+      sash.rotation.set(Math.PI / 2 + 0.22, 0.18, 0);
+      sash.position.set(0, 0.86, 0.01);
+      fig.add(sash);
+
+      // Vertical carved drapery pleats along skirt
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + 0.25;
+        const pleat = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.026, 0.86, 8), draperyMat);
+        pleat.position.set(Math.cos(ang) * 0.20, 0.44, Math.sin(ang) * 0.17);
+        pleat.rotation.z = (i % 2 === 0 ? 0.05 : -0.05);
+        fig.add(pleat);
+      }
+
+      // 2. Sculpted upper torso with subtle S-curve contrapposto lean
+      const torsoGroup = new THREE.Group();
+      torsoGroup.position.set(0.015, 0.92, 0);
+      torsoGroup.rotation.z = opts.leanZ ?? -0.06;
+
+      const torsoPts = [
+        new THREE.Vector2(0.15, 0.0),
+        new THREE.Vector2(0.132, 0.12),
+        new THREE.Vector2(0.145, 0.26),
+        new THREE.Vector2(0.168, 0.38),
+        new THREE.Vector2(0.185, 0.46),
+        new THREE.Vector2(0.072, 0.54)
+      ];
+      const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts, 24), marbleMat);
+      torso.scale.set(1.08, 1.0, 0.72);
+      torsoGroup.add(torso);
+
+      // Soft classical bust sculpting
+      [-0.068, 0.068].forEach((bx) => {
+        const bust = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 14), marbleMat);
+        bust.position.set(bx, 0.34, 0.088);
+        bust.scale.set(1.0, 0.92, 0.85);
+        torsoGroup.add(bust);
+      });
+
+      // Rounded classical shoulders
+      [-0.19, 0.19].forEach((sx) => {
+        const sh = new THREE.Mesh(new THREE.SphereGeometry(0.064, 14, 12), marbleMat);
+        sh.position.set(sx, 0.44, -0.01);
+        torsoGroup.add(sh);
+      });
+
+      // Slender graceful neck
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.058, 0.14, 16), marbleMat);
+      neck.position.set(0, 0.57, 0.01);
+      torsoGroup.add(neck);
+
+      // Classical head + Greek chignon bun (unless headless like Nike of Samothrace)
+      if (!opts.headless) {
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 0.71, 0.02);
+        headGroup.rotation.set(0.08, opts.headYaw ?? 0.24, 0.04);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 18), marbleMat);
+        head.scale.set(0.88, 1.12, 0.96);
+        headGroup.add(head);
+
+        // Classical wavy hair crown & Greek chignon bun at back
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.108, 18, 14), marbleMat);
+        crown.position.set(0, 0.025, -0.02);
+        crown.scale.set(0.92, 1.05, 0.96);
+        headGroup.add(crown);
+
+        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 12), marbleMat);
+        bun.position.set(0, 0.02, -0.115);
+        headGroup.add(bun);
+
+        torsoGroup.add(headGroup);
+      }
+
+      fig.add(torsoGroup);
+      return { fig, torsoGroup };
+    };
+
+    // ===== 1. 序厅入口首屏雕塑：《米洛斯的维纳斯 · 致敬》(Venus de Milo) =====
+    // Positioned in Atrium left foreground so it greets visitors IMMEDIATELY on page open!
+    {
+      const group = new THREE.Group();
+      group.position.set(-2.35, 0, 8.6);
+      group.rotation.y = 0.48;
+      const plinthH = 0.88;
+      group.add(createPlinth(plinthH, "stepped"));
+
+      const { fig, torsoGroup } = buildClassicalBody({ leanZ: -0.075, headYaw: 0.28 });
+      // Subtle sculpted upper-arm stubs echoing the iconic Venus de Milo silhouette
+      const leftStub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.036, 0.18, 12), marbleMat);
+      leftStub.position.set(-0.23, 0.36, 0.02);
+      leftStub.rotation.z = -0.35;
+      torsoGroup.add(leftStub);
+
+      const rightStub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.24, 12), marbleMat);
+      rightStub.position.set(0.22, 0.33, 0.05);
+      rightStub.rotation.set(0.25, 0, 0.28);
+      torsoGroup.add(rightStub);
+
+      fig.position.y = plinthH;
+      fig.scale.setScalar(1.08);
+      group.add(fig);
+      this.scene.add(group);
+    }
+
+    // ===== 2. 第一幕中央雕塑：《萨莫色雷斯的胜利女神 · 展翼》(Nike of Samothrace) =====
+    // Replaces Room 1 sofas at z = -8.5
+    {
+      const group = new THREE.Group();
+      group.position.set(0, 0, -8.5);
+      group.rotation.y = 0.16;
+      const plinthH = 0.96;
+      group.add(createPlinth(plinthH, "stepped"));
+
+      const { fig, torsoGroup } = buildClassicalBody({ leanZ: 0.03, headless: true });
+      torsoGroup.rotation.x = 0.14; // Forward wind-swept heroic stride!
+
+      // Dramatic sweeping feathered twin wings unfurling upward & back
+      [-1, 1].forEach((side) => {
+        const wingGroup = new THREE.Group();
+        wingGroup.position.set(side * 0.14, 0.44, -0.10);
+        wingGroup.rotation.set(-0.28, side * -0.52, side * -0.36);
+
+        // Layered sculpted marble feather blades
+        for (let f = 0; f < 7; f++) {
+          const len = 0.92 - f * 0.085;
+          const blade = new THREE.Mesh(
+            new THREE.BoxGeometry(0.045, len, 0.13 - f * 0.008),
+            marbleMat
+          );
+          blade.position.set(side * (0.08 + f * 0.068), len * 0.45 + f * 0.03, -f * 0.045);
+          blade.rotation.z = side * (-0.18 - f * 0.07);
+          blade.rotation.x = -0.12 - f * 0.03;
+          wingGroup.add(blade);
+        }
+        torsoGroup.add(wingGroup);
+      });
+
+      fig.position.y = plinthH;
+      fig.scale.setScalar(1.12);
+      group.add(fig);
+      this.scene.add(group);
+    }
+
+    // ===== 3. 第三幕中央雕塑：《缪斯女神 · 竖琴与小调》(Muse of Resonance) =====
+    // Replaces Room 3 sofa & chair at z = -53.0
+    {
+      const group = new THREE.Group();
+      group.position.set(0, 0, -53.0);
+      group.rotation.y = -0.22;
+      const plinthH = 0.94;
+      group.add(createPlinth(plinthH, "fluted"));
+
+      const { fig, torsoGroup } = buildClassicalBody({ leanZ: 0.05, headYaw: -0.22 });
+
+      // Graceful sculpted arms cradling a delicate champagne-gold classical lyre
+      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.42, 12), marbleMat);
+      leftArm.position.set(-0.21, 0.25, 0.08);
+      leftArm.rotation.set(0.48, 0, 0.22);
+      torsoGroup.add(leftArm);
+
+      const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.42, 12), marbleMat);
+      rightArm.position.set(0.20, 0.26, 0.12);
+      rightArm.rotation.set(0.65, 0, -0.35);
+      torsoGroup.add(rightArm);
+
+      // Champagne-gold classical lyre (古典竖琴)
+      const lyre = new THREE.Group();
+      lyre.position.set(-0.08, 0.30, 0.26);
+      lyre.rotation.set(0.12, 0.25, 0.12);
+      const lyreFrame = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.014, 10, 24, Math.PI * 1.45), goldMat);
+      lyreFrame.rotation.z = Math.PI * 0.78;
+      lyre.add(lyreFrame);
+      const crossbar = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.28, 8), goldMat);
+      crossbar.rotation.z = Math.PI / 2;
+      crossbar.position.y = 0.12;
+      lyre.add(crossbar);
+      for (let s = -2; s <= 2; s++) {
+        const str = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.0025, 0.24, 6), goldMat);
+        str.position.set(s * 0.028, 0.0, 0);
+        lyre.add(str);
+      }
+      torsoGroup.add(lyre);
+
+      fig.position.y = plinthH;
+      fig.scale.setScalar(1.08);
+      group.add(fig);
+      this.scene.add(group);
+    }
+
+    // ===== 4. 第四幕光影雕塑：《月光与自由女神》(Artemis / Lunar Goddess) =====
+    // Stands gracefully on obsidian & marble plinth at Room 4 entrance (-2.45, -68.8)
+    {
+      const group = new THREE.Group();
+      group.position.set(-2.45, 0, -68.8);
+      group.rotation.y = 0.55;
+      const plinthH = 0.90;
+      group.add(createPlinth(plinthH, "obsidian"));
+
+      const { fig, torsoGroup } = buildClassicalBody({ leanZ: -0.05, headYaw: 0.18 });
+
+      // Luminous champagne-gold lunar halo ring rising behind her shoulders
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.014, 12, 48), goldMat);
+      halo.position.set(0, 0.58, -0.14);
+      torsoGroup.add(halo);
+
+      // Delicate raised arm reaching gently toward the light
+      const raisedArm = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.028, 0.46, 12), marbleMat);
+      raisedArm.position.set(0.24, 0.56, 0.06);
+      raisedArm.rotation.set(-0.25, 0, -0.58);
+      torsoGroup.add(raisedArm);
+
+      fig.position.y = plinthH;
+      fig.scale.setScalar(1.04);
+      group.add(fig);
+      this.scene.add(group);
+    }
   }
 
   _addSilkCurtain(x, z) {
