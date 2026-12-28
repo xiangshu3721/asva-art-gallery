@@ -143,6 +143,20 @@ button {
   border-radius: 5px;
 }
 
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-logo--lg {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto;
+}
+
 .prologue-org {
   margin-top: 14px;
   font-size: 12px;

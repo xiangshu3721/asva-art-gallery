@@ -253,24 +253,15 @@ class AsvaGallery3D {
     ctx.stroke();
     ctx.restore();
 
-    // 3. Left Panel Editorial Typography
-    ctx.fillStyle = "#b33d2e";
-    ctx.fillRect(72, 118, 60, 60);
-    ctx.fillStyle = "#fff9f2";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = '600 19px "Songti SC", serif';
-    ctx.fillText("AS", 102, 137);
-    ctx.fillText("VA", 102, 159);
-
+    // 3. Left Panel Editorial Typography (with real ASVA logo)
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#a89b8c";
     ctx.font = '400 20px Georgia, serif';
-    ctx.fillText("CONTEMPORARY ART EXHIBITION", 150, 144);
+    ctx.fillText("CONTEMPORARY ART EXHIBITION", 156, 144);
     ctx.fillStyle = "#7d7267";
     ctx.font = '400 19px "PingFang SC", sans-serif';
-    ctx.fillText("2026  ·  ONLINE 3D GALLERY", 150, 174);
+    ctx.fillText("2026  ·  ONLINE 3D GALLERY", 156, 174);
 
     // Sculptural hero character「嘘」
     ctx.fillStyle = "#f6f0e6";
@@ -377,6 +368,15 @@ class AsvaGallery3D {
     tex.magFilter = THREE.LinearFilter;
     tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
     tex.needsUpdate = true;
+
+    // Draw real transparent ASVA logo onto top-left of obsidian panel once loaded
+    const logoImg = new Image();
+    logoImg.onload = () => {
+      ctx.drawImage(logoImg, 68, 112, 72, 72);
+      tex.needsUpdate = true;
+    };
+    logoImg.src = "assets/asva-logo.png";
+
     return tex;
   }
 
@@ -483,27 +483,18 @@ class AsvaGallery3D {
     ctx.font = '400 20px "PingFang SC", sans-serif';
     ctx.fillText("《嘘｜她声与共振》 · 线上当代艺术展", lx, 752);
 
-    // 4. Right Dark Architectural Panel (声波图腾 + 社群互动入口)
+    // 4. Right Dark Architectural Panel (声波图腾 + 真实 ASVA Logo + 社群互动入口)
     const rx = splitX + 76;
     const panelCenter = splitX + (W - splitX) / 2;
-
-    ctx.fillStyle = "#b33d2e";
-    ctx.fillRect(rx, 78, 48, 48);
-    ctx.fillStyle = "#fff9f2";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = '600 15px "Songti SC", serif';
-    ctx.fillText("AS", rx + 24, 93);
-    ctx.fillText("VA", rx + 24, 111);
 
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#a89b8c";
     ctx.font = '400 18px Georgia, serif';
-    ctx.fillText("ASVA LIVING SPRING", rx + 64, 98);
+    ctx.fillText("ASVA LIVING SPRING", rx + 70, 98);
     ctx.fillStyle = "#7d7267";
     ctx.font = '400 17px "PingFang SC", sans-serif';
-    ctx.fillText("艺术共创  ·  私域雅集", rx + 64, 122);
+    ctx.fillText("艺术共创  ·  私域雅集", rx + 70, 122);
 
     // Minimalist golden resonance wave illustration on obsidian background
     ctx.save();
@@ -572,6 +563,14 @@ class AsvaGallery3D {
     tex.magFilter = THREE.LinearFilter;
     tex.anisotropy = Math.min(8, this.renderer?.capabilities?.getMaxAnisotropy?.() || 4);
     tex.needsUpdate = true;
+
+    const logoImg = new Image();
+    logoImg.onload = () => {
+      ctx.drawImage(logoImg, rx - 4, 72, 60, 60);
+      tex.needsUpdate = true;
+    };
+    logoImg.src = "assets/asva-logo.png";
+
     return tex;
   }
 
