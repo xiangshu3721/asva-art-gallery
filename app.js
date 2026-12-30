@@ -154,8 +154,9 @@
     }
   }
 
-  // ========== 4. Artwork Intro & Voice Guide Side Panel ==========
+  // ========== 4. Artwork Intro Side Panel ==========
   function initVoiceWaveBars() {
+    if (!voiceWaveBars) return;
     voiceWaveBars.innerHTML = "";
     for (let i = 0; i < 24; i++) {
       voiceWaveBars.appendChild(document.createElement("span"));
@@ -215,6 +216,7 @@
   };
 
   audio.onVoiceStateChange = (playing, mode) => {
+    if (!voiceCard || !voicePlayBtn || !voiceBadge) return;
     voiceCard.classList.toggle("is-playing", playing);
     voicePlayBtn.textContent = playing ? "❚❚" : "▶";
     if (!playing) {
@@ -227,6 +229,7 @@
   };
 
   audio.onVoiceProgress = (pct, elapsed, duration) => {
+    if (!voiceWaveBars || !voiceTime) return;
     const bars = voiceWaveBars.querySelectorAll("span");
     const passed = Math.round(pct * bars.length);
     bars.forEach((b, i) => b.classList.toggle("is-passed", i < passed));
@@ -516,7 +519,7 @@
   $("zoomArtBtn").addEventListener("click", openLightbox);
   $("panelThumbBtn")?.addEventListener("click", openLightbox);
 
-  voicePlayBtn.addEventListener("click", () => {
+  voicePlayBtn?.addEventListener("click", () => {
     const work = DATA.artworks[state.activeIndex];
     if (work) audio.playVoiceGuide(work);
   });

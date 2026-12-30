@@ -378,7 +378,7 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Editorial Museum Finale Epilogue Wall (尾厅整墙满铺：12.0m × 4.8m 无留边，左宣纸 × 右深黑，首尾呼应)
+  // Editorial Museum Finale Wall (尾厅整墙：去掉左侧白色块，保留深黑建筑质感并居中排版)
   _makeFinaleWallTexture() {
     const W = 2048, H = 820;
     const c = document.createElement("canvas");
@@ -386,159 +386,80 @@ class AsvaGallery3D {
     c.height = H;
     const ctx = c.getContext("2d");
 
-    const splitX = 1310;
+    const cx = W / 2;
 
-    // 1. Left Warm Handmade Rice-Paper Panel (满铺左侧)
-    ctx.fillStyle = "#f4efe6";
-    ctx.fillRect(0, 0, splitX, H);
-    let seed = 8291;
-    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-    for (let i = 0; i < 3600; i++) {
-      const x = rand() * splitX;
-      const y = rand() * H;
-      const len = 2 + rand() * 9;
-      ctx.fillStyle = rand() > 0.5
-        ? `rgba(148, 126, 98, ${0.04 + rand() * 0.06})`
-        : `rgba(182, 160, 130, ${0.03 + rand() * 0.05})`;
-      ctx.fillRect(x, y, len, 1.2);
-    }
-
-    // 2. Right Deep Architectural Obsidian Panel (满铺右侧，与序厅首尾呼应)
+    // Full-bleed Deep Architectural Obsidian Background
     ctx.fillStyle = "#181716";
-    ctx.fillRect(splitX, 0, W - splitX, H);
+    ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.048)";
     ctx.lineWidth = 1.4;
     for (let y = 0; y < H; y += 48) {
-      ctx.beginPath(); ctx.moveTo(splitX, y); ctx.lineTo(W, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
     for (let row = 0; row < H / 48; row++) {
-      const off = (row % 2) * 60;
-      for (let x = splitX + off; x < W; x += 120) {
+      const off = (row % 2) * 64;
+      for (let x = off; x < W; x += 128) {
         ctx.beginPath(); ctx.moveTo(x, row * 48); ctx.lineTo(x, (row + 1) * 48); ctx.stroke();
       }
     }
 
-    // 3. Left Panel Curatorial Epilogue Typography (居中偏左宽裕构图，手机与电脑均完整可读)
-    const lx = 150;
-    const leftEdge = splitX - 100;
-
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-
-    ctx.fillStyle = "#1b1816";
-    ctx.font = '400 72px "Songti SC", "STSong", "Noto Serif SC", serif';
-    ctx.fillText("跋", lx, 132);
-
-    ctx.fillStyle = "#7a6b5c";
-    ctx.font = 'italic 20px Georgia, serif';
-    ctx.fillText("EPILOGUE · RESONANCE", lx + 86, 126);
-
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#5c5047";
-    ctx.font = '400 22px "Songti SC", serif';
-    ctx.fillText("（尾厅 · 与序厅首尾相望）", leftEdge, 126);
-
-    ctx.strokeStyle = "#cfc3b2";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(lx, 166); ctx.lineTo(leftEdge, 166); ctx.stroke();
-
-    // Elevated thematic title
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#1b1816";
-    ctx.font = '500 44px "Songti SC", "Noto Serif SC", serif';
-    ctx.fillText("当小调彼此呼应，便成海与光", lx, 240);
-
-    // Body stanza 1
-    ctx.fillStyle = "#28221e";
-    ctx.font = '400 26px "PingFang SC", "Songti SC", serif';
-    const ep1 = [
-      "走过二十二幅画，我们看见的不只是曾被压低的声音，",
-      "更是一个个“她”从被观看、被定义，重新站回生命中央的瞬间。",
-      "当色彩与思索落下，柔软有了锋芒，脆弱生出了力量；",
-      "那些曾独自反复回响的小调，此刻在此彼此认出、温柔共振。"
-    ];
-    ep1.forEach((line, i) => ctx.fillText(line, lx, 310 + i * 48));
-
-    // Accent bar + closing elevation
-    ctx.fillStyle = "#b33d2e";
-    ctx.fillRect(lx, 524, 4, 92);
-
-    ctx.fillStyle = "#3a2e27";
-    ctx.font = '500 27px "Songti SC", "PingFang SC", serif';
-    ctx.fillText("走出展厅，愿你不必迎合宏大，也不再藏起真实——", lx + 24, 558);
-    ctx.fillStyle = "#b33d2e";
-    ctx.fillText("勇敢表达，成为自己的主语，照见彼此，也照亮自己。", lx + 24, 606);
-
-    ctx.fillStyle = "#8a7a6a";
-    ctx.font = 'italic 20px Georgia, serif';
-    ctx.fillText("When quiet minor keys answer one another, they become the sea and the light.", lx, 668);
-
-    ctx.strokeStyle = "#cfc3b2";
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(lx, 706); ctx.lineTo(leftEdge, 706); ctx.stroke();
-
-    ctx.fillStyle = "#5c5047";
-    ctx.font = '400 20px "PingFang SC", sans-serif';
-    ctx.fillText("《嘘｜她声与共振》 · 线上当代艺术展", lx, 752);
-
-    // 4. Right Dark Architectural Panel (声波图腾 + 真实 ASVA Logo + 社群互动入口)
-    const rx = splitX + 76;
-    const panelCenter = splitX + (W - splitX) / 2;
-
+    // Centered ASVA brand wordmark (logo drawn right beside it once loaded)
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#f2ebe0";
-    ctx.font = '500 36px Georgia, "Times New Roman", serif';
-    ctx.fillText("ASVA", rx + 72, 103);
+    ctx.font = '500 40px Georgia, "Times New Roman", serif';
+    ctx.fillText("ASVA", cx - 18, 108);
     ctx.textBaseline = "alphabetic";
 
-    // Minimalist golden resonance wave illustration on obsidian background
+    // Minimalist centered golden resonance wave illustration
     ctx.save();
+    const waveHalf = 340;
     for (let k = 0; k < 3; k++) {
       ctx.beginPath();
-      for (let x = rx; x <= W - 76; x += 6) {
-        const n = (x - rx) / (W - 76 - rx);
+      for (let x = cx - waveHalf; x <= cx + waveHalf; x += 6) {
+        const n = (x - (cx - waveHalf)) / (waveHalf * 2);
         const env = Math.sin(n * Math.PI);
-        const y = 266 + Math.sin(n * 14 + k * 1.1) * env * (28 + k * 10);
-        if (x === rx) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        const y = 246 + Math.sin(n * 14 + k * 1.1) * env * (28 + k * 10);
+        if (x === cx - waveHalf) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = k === 0 ? "rgba(219, 185, 136, 0.85)" : `rgba(219, 185, 136, ${0.42 - k * 0.1})`;
-      ctx.lineWidth = k === 0 ? 2.2 : 1.4;
+      ctx.strokeStyle = k === 0 ? "rgba(219, 185, 136, 0.88)" : `rgba(219, 185, 136, ${0.42 - k * 0.1})`;
+      ctx.lineWidth = k === 0 ? 2.4 : 1.5;
       ctx.stroke();
     }
     ctx.restore();
 
+    // Centered Hero Title & English Echo
     ctx.textAlign = "center";
     ctx.fillStyle = "#f4eee4";
-    ctx.font = '400 44px "Songti SC", "Noto Serif SC", serif';
-    ctx.fillText("她声回响", panelCenter, 368);
+    ctx.font = '400 54px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("她声回响", cx, 366);
 
     ctx.fillStyle = "#c5b296";
-    ctx.font = 'italic 20px Georgia, serif';
-    ctx.fillText("Her Voice Echoes On", panelCenter, 404);
+    ctx.font = 'italic 22px Georgia, serif';
+    ctx.fillText("Her Voice Echoes On", cx, 408);
 
-    // Spring Festival Offline Exhibition Teaser Badge (春节线下展预告提醒)
-    const noticeW = 520, noticeH = 58;
-    const nx = panelCenter - noticeW / 2, ny = 442;
+    // Centered Spring Festival Offline Exhibition Teaser Badge
+    const noticeW = 580, noticeH = 62;
+    const nx = cx - noticeW / 2, ny = 446;
     ctx.fillStyle = "rgba(219, 185, 136, 0.14)";
     ctx.fillRect(nx, ny, noticeW, noticeH);
-    ctx.strokeStyle = "rgba(219, 185, 136, 0.65)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.68)";
+    ctx.lineWidth = 1.6;
     ctx.strokeRect(nx, ny, noticeW, noticeH);
 
     ctx.fillStyle = "#f0d4a4";
     ctx.textBaseline = "middle";
-    ctx.font = '500 24px "PingFang SC", "Songti SC", sans-serif';
-    ctx.fillText("✦  春节期间，敬请期待线下艺术展！", panelCenter, ny + noticeH / 2 + 1);
+    ctx.font = '500 26px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("✦  春节期间，敬请期待线下艺术展！", cx, ny + noticeH / 2 + 1);
     ctx.textBaseline = "alphabetic";
 
     ctx.fillStyle = "#b8ab9a";
-    ctx.font = '400 21px "PingFang SC", sans-serif';
-    ctx.fillText("扫码参加线上社群互动共创 · 领取电子画册", panelCenter, 540);
+    ctx.font = '400 23px "PingFang SC", sans-serif';
+    ctx.fillText("扫码参加线上社群互动共创 · 领取电子画册", cx, 550);
 
-    // Refined vermilion CTA button on dark panel
-    const btnW = 360, btnH = 62;
-    const bx = panelCenter - btnW / 2, by = 574, r = 31;
+    // Centered vermilion CTA button
+    const btnW = 390, btnH = 66;
+    const bx = cx - btnW / 2, by = 584, r = 33;
     ctx.beginPath();
     ctx.moveTo(bx + r, by);
     ctx.lineTo(bx + btnW - r, by);
@@ -555,17 +476,17 @@ class AsvaGallery3D {
 
     ctx.fillStyle = "#fffaf4";
     ctx.textBaseline = "middle";
-    ctx.font = '500 24px "PingFang SC", sans-serif';
-    ctx.fillText("轻触此墙 · 加入艺术社群  ›", panelCenter, by + btnH / 2 + 1);
+    ctx.font = '500 25px "PingFang SC", sans-serif';
+    ctx.fillText("轻触此墙 · 加入艺术社群  ›", cx, by + btnH / 2 + 1);
 
     ctx.textBaseline = "alphabetic";
     ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(rx, 706); ctx.lineTo(W - 76, 706); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 320, 706); ctx.lineTo(cx + 320, 706); ctx.stroke();
 
     ctx.fillStyle = "#8a7e72";
-    ctx.font = '400 19px "PingFang SC", sans-serif';
-    ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", panelCenter, 752);
+    ctx.font = '400 21px "PingFang SC", sans-serif';
+    ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", cx, 754);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -577,7 +498,7 @@ class AsvaGallery3D {
 
     const logoImg = new Image();
     logoImg.onload = () => {
-      ctx.drawImage(logoImg, rx - 4, 72, 60, 60);
+      ctx.drawImage(logoImg, cx - 96, 76, 64, 64);
       tex.needsUpdate = true;
     };
     logoImg.src = "assets/asva-logo.png";

@@ -17,6 +17,7 @@ window.ASVA_GALLERY = {
   ],
   "bgmUrl": "audio/bgm.mp3",
   "wechatQrUrl": "assets/wechat-qr.png",
+  "hasCustomWechatQr": true,
   "acts": [
     {
       "id": 1,
