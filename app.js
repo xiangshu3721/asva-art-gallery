@@ -113,6 +113,13 @@
       }
     },
     onOpenArtworkDialog: (idx) => {
+      const w = DATA.artworks[idx];
+      if (w && w.isPdf) {
+        state.activeIndex = idx;
+        arProximityBar.classList.remove("is-visible");
+        openPdfModal(w);
+        return;
+      }
       openArtworkPanel(idx);
     },
     onAutoTourStop: () => {

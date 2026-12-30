@@ -70,7 +70,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "04",
-      "image": "assets/work-07.jpg",
+      "image": "assets/work-07.jpg?v=2",
       "title": "满 · 空",
       "artist": "觉明",
       "medium": "AI",
@@ -412,7 +412,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "06",
-      "image": "assets/work-17.jpg",
+      "image": "assets/work-17.jpg?v=2",
       "title": "飞天",
       "artist": "琳琳",
       "medium": "AI",
@@ -540,7 +540,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "26",
-      "image": "assets/work-26.jpg",
+      "image": "assets/work-26.jpg?v=2",
       "title": "笑里刃痕",
       "artist": "田慈",
       "medium": "AI",
@@ -559,7 +559,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "27",
-      "image": "assets/work-27.jpg",
+      "image": "assets/work-27.jpg?v=2",
       "title": "隙响",
       "artist": "寂乐",
       "medium": "AI",
@@ -578,7 +578,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "28",
-      "image": "assets/work-28.jpg",
+      "image": "assets/work-28.jpg?v=2",
       "title": "环中自照",
       "artist": "佳佳",
       "medium": "AI",
@@ -597,7 +597,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "29",
-      "image": "assets/work-29.jpg",
+      "image": "assets/work-29.jpg?v=2",
       "title": "烬生",
       "artist": "陆园轩",
       "medium": "AI",
