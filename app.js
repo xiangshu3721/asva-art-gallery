@@ -558,11 +558,11 @@
     btn.addEventListener("pointercancel", onUp);
   });
 
-  // AR Gyroscope
-  gyroBtn.addEventListener("click", async () => {
+  // AR Gyroscope (removed from UI)
+  gyroBtn?.addEventListener("click", async () => {
     const active = await gallery3d.toggleGyroscope();
     gyroBtn.classList.toggle("is-active", active);
-    gyroLabel.textContent = active ? "AR 开启中" : "AR 视角";
+    if (gyroLabel) gyroLabel.textContent = active ? "AR 开启中" : "AR 视角";
   });
 
   // Overview filters
