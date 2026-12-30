@@ -2372,15 +2372,24 @@ class AsvaGallery3D {
       if (this.cb.onRoomChange) this.cb.onRoomChange(roomId);
     }
 
-    // Find closest artwork within 4.4 meters for AR proximity prompt
+    // Find closest artwork within 4.2m that is ACTUALLY visible inside the camera viewport (never distract when facing empty wall / finale wall)
     let closestIdx = -1;
-    let minDist = 4.4;
+    let minDist = 4.2;
+    const camForward = new THREE.Vector3();
+    this.camera.getWorldDirection(camForward);
+    const toArt = new THREE.Vector3();
+    const proj = new THREE.Vector3();
+
     for (let i = 0; i < this.artworkSpots.length; i++) {
-      const d = this.pos.distanceTo(this.artworkSpots[i].wallPos);
-      if (d < minDist) {
-        minDist = d;
-        closestIdx = i;
-      }
+      const wallPos = this.artworkSpots[i].wallPos;
+      const d = this.pos.distanceTo(wallPos);
+      if (d >= minDist) continue;
+      toArt.subVectors(wallPos, this.camera.position).normalize();
+      if (camForward.dot(toArt) < 0.62) continue;
+      proj.copy(wallPos).project(this.camera);
+      if (proj.z < -1 || proj.z > 1 || Math.abs(proj.x) > 0.72 || Math.abs(proj.y) > 0.78) continue;
+      minDist = d;
+      closestIdx = i;
     }
     if (closestIdx !== this.nearbyWorkIndex) {
       this.nearbyWorkIndex = closestIdx;

@@ -523,7 +523,7 @@ window.ASVA_GALLERY = {
       "id": "25",
       "image": "assets/work-25.jpg",
       "title": "脱壳",
-      "artist": "杨理之",
+      "artist": "杨珵之",
       "medium": "AI",
       "size": "系列作品四件",
       "year": "",
