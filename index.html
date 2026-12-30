@@ -11,7 +11,7 @@
   <meta property="og:description" content="第一人称走进 4 个东方浪漫主题 3D 展厅，漫步 22 件女性主义艺术作品之间，开启声波共振。">
   <meta property="og:image" content="https://xiangshu3721.github.io/asva-art-gallery/assets/asva-logo.png">
   <link rel="icon" type="image/png" href="assets/asva-logo.png">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -130,16 +130,14 @@
       </div>
     </div>
 
-    <!-- 中下：AI 诗意伴读条 + 空间操作微提示 -->
+    <!-- 首次入馆轻提醒：点击地面往前观看（首次交互或数秒后自动渐隐） -->
+    <div class="entry-walk-hint" id="entryWalkHint" role="status">
+      <span class="entry-hint-dot" aria-hidden="true"></span>
+      <span>点击地面往前观看</span>
+    </div>
+
+    <!-- 中下：空间操作微提示 -->
     <div class="dock-center-cluster">
-      <button class="ai-bar-btn" id="openAiBtn">
-        <span class="star-mark" aria-hidden="true">✦</span>
-        <span class="ai-bar-label-desktop">AI 诗意伴读 · 情绪寻画</span>
-        <span class="ai-bar-label-mobile">AI 寻画</span>
-        <svg class="silk-sine-svg" viewBox="0 0 80 20" aria-hidden="true">
-          <path d="M2 10 Q 12 2, 22 10 T 42 10 T 62 10 T 78 10" />
-        </svg>
-      </button>
       <div class="walk-micro-tip">点击地面圆圈前行 · 点击画作纯净赏画 · 点击墙面纸贴「与作者互动」</div>
     </div>
 
@@ -147,36 +145,11 @@
     <button class="wechat-mini-card" id="openWechatBtn" aria-label="打开 ASVA 微信艺术社群二维码">
       <div class="wechat-mini-text">
         <span class="wechat-mini-title">微信社群</span>
-        <span class="wechat-mini-sub">扫码入群 · 领电子画册</span>
+        <span class="wechat-mini-sub">扫码入群 · 互动共创</span>
       </div>
       <div class="wechat-mini-qr" id="miniQrBox"></div>
     </button>
   </div>
-
-  <!-- AI 诗意伴读 · 情绪寻画抽屉 -->
-  <div class="modal-backdrop" id="aiBackdrop"></div>
-  <aside class="ai-drawer" id="aiDrawer" aria-label="AI 诗意策展人">
-    <div class="drawer-head">
-      <h3><span class="star-mark" aria-hidden="true">✦</span> ASVA AI 诗意伴读</h3>
-      <button class="pill-btn" id="closeAiBtn">关闭</button>
-    </div>
-    <div class="drawer-body" id="aiChatBody">
-      <div class="ai-msg ai-msg--bot">
-        你好，欢迎步入《嘘｜她声与共振》3D 展厅。<br>
-        告诉我你此刻的心情，我将带你直接穿行展厅、漫步至最与你共鸣的那幅画前。
-      </div>
-      <div class="mood-chips" id="moodChips">
-        <button class="mood-chip" data-mood="最近觉得被很多期待和标签压得喘不过气">被期待与标签压得喘不过气</button>
-        <button class="mood-chip" data-mood="心里有些没说出口的伤痕，想被温柔看见">心里的伤痕想被温柔看见</button>
-        <button class="mood-chip" data-mood="在亲密关系里寻找边界和独立">亲密关系里的边界与独立</button>
-        <button class="mood-chip" data-mood="想要自由、辽阔和重新爱自己的力量">寻找自由与爱自己的力量</button>
-      </div>
-    </div>
-    <form class="drawer-foot" id="aiChatForm">
-      <input class="drawer-input" id="aiChatInput" type="text" placeholder="写下一句此刻的感受…" autocomplete="off">
-      <button class="drawer-send" type="submit">寻画</button>
-    </form>
-  </aside>
 
   <!-- 微信社群二维码私域邀约弹窗 -->
   <div class="modal-backdrop" id="wechatModal">
@@ -186,12 +159,11 @@
       <h3 style="margin-top:14px;font-family:var(--serif);font-size:20px;font-weight:400;letter-spacing:0.14em;">ASVA 活泉 · 微信艺术社群</h3>
       <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--ink-soft);">
         长按或扫码加入 ASVA 艺术雅集<br>
-        领取《嘘｜她声与共振》无水印电子画册 · 参与下期艺术共创
+        参与线上社群互动共创 · 遇见同频艺术伙伴
       </p>
       <div class="qr-frame-lg" id="largeQrBox"></div>
       <p id="qrReplaceHint" style="font-size:11.5px;color:var(--ink-faint);line-height:1.7;">
-        微信内可直接长按识别二维码入群<br>
-        （将真实群二维码保存为 <code>assets/wechat-qr.png</code> 即可自动替换）
+        微信内可直接长按识别二维码入群
       </p>
       <div style="margin-top:16px;">
         <button class="pill-btn" id="copyCodeBtn">一键复制入群暗号：ASVA她声共振</button>
@@ -233,7 +205,7 @@
   <script src="lib/three.min.js"></script>
   <script src="data.js?v=10"></script>
   <script src="audio-engine.js?v=6"></script>
-  <script src="gallery3d.js?v=27"></script>
-  <script src="app.js?v=14"></script>
+  <script src="gallery3d.js?v=28"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

@@ -454,7 +454,7 @@
       ctx.fillText("嘘｜她声与共振 · 专属共振电子藏票", 48, 816);
       ctx.fillStyle = isTwilight ? "#9e8e88" : "#8b7f76";
       ctx.font = '13px sans-serif';
-      ctx.fillText("加入 ASVA 微信艺术社群 · 领取完整电子画册", 48, 846);
+      ctx.fillText("加入 ASVA 微信艺术社群 · 参与线上互动共创", 48, 846);
     };
     img.src = work.image;
   }
@@ -478,9 +478,18 @@
   }
 
   // ========== 9. Event Wiring ==========
-  // 无入馆遮罩，打开直接进入 3D 展厅；在用户首次轻触/操作时自动解锁并开启舒缓轻音乐
+  // 无入馆遮罩，打开直接进入 3D 展厅；在用户首次轻触/操作时自动解锁并开启舒缓轻音乐 + 隐藏「点击地面往前观看」提醒
+  const entryWalkHint = $("entryWalkHint");
+  const hideEntryWalkHint = () => {
+    if (entryWalkHint && !entryWalkHint.classList.contains("is-hidden")) {
+      entryWalkHint.classList.add("is-hidden");
+    }
+  };
+  setTimeout(hideEntryWalkHint, 7500);
+
   let bgmAutoUnlocked = false;
   const unlockBgmOnFirstGesture = (e) => {
+    hideEntryWalkHint();
     if (bgmAutoUnlocked) return;
     if (e.target && e.target.closest && e.target.closest("#bgmToggleBtn")) {
       bgmAutoUnlocked = true;
@@ -541,7 +550,7 @@
   // D-Pad press-and-hold walking
   document.querySelectorAll("[data-dpad]").forEach((btn) => {
     const dir = btn.dataset.dpad;
-    const onDown = (e) => { e.preventDefault(); gallery3d.setDpad(dir, true); };
+    const onDown = (e) => { e.preventDefault(); hideEntryWalkHint(); gallery3d.setDpad(dir, true); };
     const onUp = () => gallery3d.setDpad(dir, false);
     btn.addEventListener("pointerdown", onDown);
     btn.addEventListener("pointerup", onUp);
@@ -565,14 +574,14 @@
     });
   });
 
-  // AI Drawer
-  $("openAiBtn").addEventListener("click", openAiDrawer);
-  $("closeAiBtn").addEventListener("click", closeAiDrawer);
-  aiBackdrop.addEventListener("click", closeAiDrawer);
-  $("moodChips").querySelectorAll(".mood-chip").forEach((c) => {
+  // AI Drawer (removed from UI; keep safe guards)
+  $("openAiBtn")?.addEventListener("click", openAiDrawer);
+  $("closeAiBtn")?.addEventListener("click", closeAiDrawer);
+  aiBackdrop?.addEventListener("click", closeAiDrawer);
+  $("moodChips")?.querySelectorAll(".mood-chip").forEach((c) => {
     c.addEventListener("click", () => handleAiQuery(c.dataset.mood));
   });
-  aiChatForm.addEventListener("submit", (e) => {
+  aiChatForm?.addEventListener("submit", (e) => {
     e.preventDefault();
     handleAiQuery(aiChatInput.value);
     aiChatInput.value = "";

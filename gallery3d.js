@@ -378,9 +378,9 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Editorial Museum Finale Wall (尾厅整墙：去掉左侧白色块，保留深黑建筑质感并居中排版)
+  // Editorial Museum Finale Wall (尾厅黑色居中主碑：左右收窄留白，精致居中排版)
   _makeFinaleWallTexture() {
-    const W = 2048, H = 820;
+    const W = 1440, H = 820;
     const c = document.createElement("canvas");
     c.width = W;
     c.height = H;
@@ -388,7 +388,7 @@ class AsvaGallery3D {
 
     const cx = W / 2;
 
-    // Full-bleed Deep Architectural Obsidian Background
+    // Deep Architectural Obsidian Background
     ctx.fillStyle = "#181716";
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = "rgba(255, 255, 255, 0.048)";
@@ -403,6 +403,11 @@ class AsvaGallery3D {
       }
     }
 
+    // Subtle champagne-gold hairline inner architectural frame
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.28)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(26, 26, W - 52, H - 52);
+
     // Centered ASVA brand wordmark (logo drawn right beside it once loaded)
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -413,7 +418,7 @@ class AsvaGallery3D {
 
     // Minimalist centered golden resonance wave illustration
     ctx.save();
-    const waveHalf = 340;
+    const waveHalf = 320;
     for (let k = 0; k < 3; k++) {
       ctx.beginPath();
       for (let x = cx - waveHalf; x <= cx + waveHalf; x += 6) {
@@ -455,7 +460,7 @@ class AsvaGallery3D {
 
     ctx.fillStyle = "#b8ab9a";
     ctx.font = '400 23px "PingFang SC", sans-serif';
-    ctx.fillText("扫码参加线上社群互动共创 · 领取电子画册", cx, 550);
+    ctx.fillText("扫码参加线上社群互动共创 · 遇见同频艺术伙伴", cx, 550);
 
     // Centered vermilion CTA button
     const btnW = 390, btnH = 66;
@@ -859,13 +864,13 @@ class AsvaGallery3D {
     // Curated Sparse Sculptural Gallery Furniture
     this._buildCuratedFurniture();
 
-    // Finale Wall Thematic Epilogue Plaque at z = -83.92 (整面尾墙满铺，上下左右无留边)
+    // Finale Wall Obsidian Feature Panel at z = -83.88 (左右收窄、居中留白，不再整墙铺满)
     const finTex = this._makeFinaleWallTexture();
     this.finalePlaqueMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(W, H),
+      new THREE.PlaneGeometry(6.8, 3.85),
       new THREE.MeshBasicMaterial({ map: finTex })
     );
-    this.finalePlaqueMesh.position.set(0, H / 2, -83.92);
+    this.finalePlaqueMesh.position.set(0, 2.35, -83.88);
     this.finalePlaqueMesh.userData = { isFinaleCommunity: true };
     this.scene.add(this.finalePlaqueMesh);
   }
@@ -1635,7 +1640,7 @@ class AsvaGallery3D {
     // Prompt lines below QR
     ctx.fillStyle = "#3a2e27";
     ctx.font = '500 28px "PingFang SC", "Songti SC", sans-serif';
-    ctx.fillText("加入 ASVA 艺术雅集 · 领取电子画册", W / 2, 738);
+    ctx.fillText("加入 ASVA 艺术雅集 · 参与线上互动共创", W / 2, 738);
 
     ctx.fillStyle = "#7a6b5c";
     ctx.font = '400 23px "PingFang SC", sans-serif';

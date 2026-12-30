@@ -1502,5 +1502,54 @@ button {
   .artwork-panel.is-open {
     transform: translateY(0);
   }
+
+  .entry-walk-hint {
+    bottom: 168px;
+    font-size: 13px;
+    padding: 8px 18px;
+  }
+}
+
+/* 首次入馆轻提醒：「点击地面往前观看」 */
+.entry-walk-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(250, 245, 237, 0.92);
+  border: 1px solid rgba(179, 61, 46, 0.28);
+  box-shadow: 0 8px 26px rgba(42, 32, 24, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #2c2421;
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.entry-walk-hint.is-hidden {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
+.entry-hint-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b33d2e;
+  box-shadow: 0 0 0 4px rgba(179, 61, 46, 0.18);
+  animation: entryHintPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes entryHintPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.32); opacity: 0.65; }
 }
 
