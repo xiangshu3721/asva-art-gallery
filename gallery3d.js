@@ -419,29 +419,24 @@ class AsvaGallery3D {
     ctx.textAlign = "center";
     ctx.fillStyle = "#c5b296";
     ctx.font = '400 18px Georgia, "PingFang SC", serif';
-    ctx.fillText("Arts Save Venus Alive  ·  自 2018 · 生态型教育机构", cx, 146);
+    ctx.fillText("Arts Save Venus Alive  ·  自 2018", cx, 148);
 
     // Section Eyebrow
     ctx.fillStyle = "#e6cfa9";
-    ctx.font = '500 24px "Songti SC", "Noto Serif SC", serif';
-    ctx.fillText("—  我们是谁 · 融合东方美学与心灵成长的生态  —", cx, 198);
+    ctx.font = '500 25px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("—  融合东方美学与心灵成长的生态  —", cx, 210);
 
-    // Verbatim Official Introduction Paragraph (from asva-official)
+    // Verbatim Official Introduction Line
     ctx.fillStyle = "#f4eee4";
     ctx.font = '400 24px "PingFang SC", "Songti SC", sans-serif';
-    ctx.fillText("ASVA 是融合东方美学 · 传统文化 · 艺术 · 超个人心理学咨询 · 个人和组织发展的生态型教育机构。", cx, 250);
-
-    ctx.fillStyle = "#d9cfc2";
-    ctx.font = '400 22px "PingFang SC", "Songti SC", sans-serif';
-    ctx.fillText("2018 年成立至今，陪伴近两万名青年找回力量与清晰——", cx, 294);
-    ctx.fillText("在觉察中安定，在关系中成长，在美与自然中重新连接生命。", cx, 330);
+    ctx.fillText("ASVA 是融合东方美学 · 传统文化 · 艺术 · 超个人心理学咨询 · 个人和组织发展的生态型教育机构。", cx, 268);
 
     // Horizontal Gold Divider
     ctx.strokeStyle = "rgba(219, 185, 136, 0.28)";
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(96, 366); ctx.lineTo(W - 96, 366); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(96, 316); ctx.lineTo(W - 96, 316); ctx.stroke();
 
-    // 3 Official Pillars (verbatim from asva-official)
+    // 3 Official Pillars
     const pillars = [
       {
         label: "事业使命",
@@ -456,7 +451,7 @@ class AsvaGallery3D {
         l2: "与心灵自性 · 以万物为师"
       },
       {
-        label: "团队理念",
+        label: "组织理念",
         en: "Autonomous System with Various Artists",
         l1: "自组织艺术群星团队",
         l2: "以人为本"
@@ -469,29 +464,29 @@ class AsvaGallery3D {
       if (i > 0) {
         const vx = 96 + colW * i;
         ctx.strokeStyle = "rgba(219, 185, 136, 0.20)";
-        ctx.beginPath(); ctx.moveTo(vx, 392); ctx.lineTo(vx, 542); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(vx, 348); ctx.lineTo(vx, 508); ctx.stroke();
       }
       ctx.textAlign = "center";
       ctx.fillStyle = "#f0d4a4";
-      ctx.font = '500 24px "Songti SC", "Noto Serif SC", serif';
-      ctx.fillText(p.label, px, 422);
+      ctx.font = '500 25px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(p.label, px, 382);
 
       ctx.fillStyle = "#a89882";
       ctx.font = 'italic 16px Georgia, serif';
-      ctx.fillText(p.en, px, 452);
+      ctx.fillText(p.en, px, 414);
 
       ctx.fillStyle = "#e3d9cc";
-      ctx.font = '400 20px "PingFang SC", sans-serif';
-      ctx.fillText(p.l1, px, 494);
-      ctx.fillText(p.l2, px, 526);
+      ctx.font = '400 21px "PingFang SC", sans-serif';
+      ctx.fillText(p.l1, px, 458);
+      ctx.fillText(p.l2, px, 492);
     });
 
     // Horizontal Gold Divider
     ctx.strokeStyle = "rgba(219, 185, 136, 0.24)";
-    ctx.beginPath(); ctx.moveTo(96, 566); ctx.lineTo(W - 96, 566); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(96, 540); ctx.lineTo(W - 96, 540); ctx.stroke();
 
     // Bottom Action Row: Spring Festival Offline Exhibition Badge + Vermilion CTA Button
-    const rowY = 602;
+    const rowY = 584;
     const noticeW = 540, noticeH = 62;
     const btnW = 390, btnH = 62;
     const gap = 36;
@@ -530,11 +525,11 @@ class AsvaGallery3D {
     ctx.font = '500 24px "PingFang SC", sans-serif';
     ctx.fillText("轻触此墙 · 加入艺术社群  ›", bx + btnW / 2, by + btnH / 2 + 1);
 
-    // Footer tagline (verbatim from asva-official)
+    // Footer tagline (single occurrence, no duplication)
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "#9c8f80";
-    ctx.font = '400 20px "Songti SC", "PingFang SC", serif';
-    ctx.fillText("以万物为师，行知合一  ·  探索和发现生命的意义，点亮美好生活", cx, 738);
+    ctx.fillStyle = "#a89882";
+    ctx.font = '400 21px "Songti SC", "PingFang SC", serif';
+    ctx.fillText("以万物为师，行知合一  ·  探索和发现生命的意义，点亮美好生活", cx, 728);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
