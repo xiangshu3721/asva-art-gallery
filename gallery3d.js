@@ -378,7 +378,7 @@ class AsvaGallery3D {
     return tex;
   }
 
-  // Editorial Museum Finale Wall (尾厅黑色居中主碑：左右收窄留白，精致居中排版)
+  // Editorial Museum Finale Wall (尾厅黑色居中主碑：ASVA 官网原版品牌介绍 + 春节线下展预告)
   _makeFinaleWallTexture() {
     const W = 1440, H = 820;
     const c = document.createElement("canvas");
@@ -391,7 +391,7 @@ class AsvaGallery3D {
     // Deep Architectural Obsidian Background
     ctx.fillStyle = "#181716";
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.048)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
     ctx.lineWidth = 1.4;
     for (let y = 0; y < H; y += 48) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
@@ -404,67 +404,114 @@ class AsvaGallery3D {
     }
 
     // Subtle champagne-gold hairline inner architectural frame
-    ctx.strokeStyle = "rgba(219, 185, 136, 0.28)";
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.30)";
     ctx.lineWidth = 2;
     ctx.strokeRect(26, 26, W - 52, H - 52);
 
-    // Centered ASVA brand wordmark (logo drawn right beside it once loaded)
+    // Top Header: Centered ASVA brand wordmark (logo drawn right beside it once loaded)
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#f2ebe0";
     ctx.font = '500 40px Georgia, "Times New Roman", serif';
-    ctx.fillText("ASVA", cx - 18, 108);
+    ctx.fillText("ASVA", cx - 18, 92);
     ctx.textBaseline = "alphabetic";
 
-    // Minimalist centered golden resonance wave illustration
-    ctx.save();
-    const waveHalf = 320;
-    for (let k = 0; k < 3; k++) {
-      ctx.beginPath();
-      for (let x = cx - waveHalf; x <= cx + waveHalf; x += 6) {
-        const n = (x - (cx - waveHalf)) / (waveHalf * 2);
-        const env = Math.sin(n * Math.PI);
-        const y = 246 + Math.sin(n * 14 + k * 1.1) * env * (28 + k * 10);
-        if (x === cx - waveHalf) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = k === 0 ? "rgba(219, 185, 136, 0.88)" : `rgba(219, 185, 136, ${0.42 - k * 0.1})`;
-      ctx.lineWidth = k === 0 ? 2.4 : 1.5;
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // Centered Hero Title & English Echo
     ctx.textAlign = "center";
-    ctx.fillStyle = "#f4eee4";
-    ctx.font = '400 54px "Songti SC", "Noto Serif SC", serif';
-    ctx.fillText("她声回响", cx, 366);
-
     ctx.fillStyle = "#c5b296";
-    ctx.font = 'italic 22px Georgia, serif';
-    ctx.fillText("Her Voice Echoes On", cx, 408);
+    ctx.font = '400 18px Georgia, "PingFang SC", serif';
+    ctx.fillText("Arts Save Venus Alive  ·  自 2018 · 生态型教育机构", cx, 146);
 
-    // Centered Spring Festival Offline Exhibition Teaser Badge
-    const noticeW = 580, noticeH = 62;
-    const nx = cx - noticeW / 2, ny = 446;
+    // Section Eyebrow
+    ctx.fillStyle = "#e6cfa9";
+    ctx.font = '500 24px "Songti SC", "Noto Serif SC", serif';
+    ctx.fillText("—  我们是谁 · 融合东方美学与心灵成长的生态  —", cx, 198);
+
+    // Verbatim Official Introduction Paragraph (from asva-official)
+    ctx.fillStyle = "#f4eee4";
+    ctx.font = '400 24px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("ASVA 是融合东方美学 · 传统文化 · 艺术 · 超个人心理学咨询 · 个人和组织发展的生态型教育机构。", cx, 250);
+
+    ctx.fillStyle = "#d9cfc2";
+    ctx.font = '400 22px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("2018 年成立至今，陪伴近两万名青年找回力量与清晰——", cx, 294);
+    ctx.fillText("在觉察中安定，在关系中成长，在美与自然中重新连接生命。", cx, 330);
+
+    // Horizontal Gold Divider
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(96, 366); ctx.lineTo(W - 96, 366); ctx.stroke();
+
+    // 3 Official Pillars (verbatim from asva-official)
+    const pillars = [
+      {
+        label: "事业使命",
+        en: "Arts Save Venus Alive",
+        l1: "用艺术唤醒 · 滋养和成长",
+        l2: "爱与美的生命 · 行知合一"
+      },
+      {
+        label: "个人成长",
+        en: "Avalokitesvara",
+        l1: "智慧观察万物本性",
+        l2: "与心灵自性 · 以万物为师"
+      },
+      {
+        label: "团队理念",
+        en: "Autonomous System with Various Artists",
+        l1: "自组织艺术群星团队",
+        l2: "以人为本"
+      }
+    ];
+
+    const colW = (W - 192) / 3;
+    pillars.forEach((p, i) => {
+      const px = 96 + colW * (i + 0.5);
+      if (i > 0) {
+        const vx = 96 + colW * i;
+        ctx.strokeStyle = "rgba(219, 185, 136, 0.20)";
+        ctx.beginPath(); ctx.moveTo(vx, 392); ctx.lineTo(vx, 542); ctx.stroke();
+      }
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f0d4a4";
+      ctx.font = '500 24px "Songti SC", "Noto Serif SC", serif';
+      ctx.fillText(p.label, px, 422);
+
+      ctx.fillStyle = "#a89882";
+      ctx.font = 'italic 16px Georgia, serif';
+      ctx.fillText(p.en, px, 452);
+
+      ctx.fillStyle = "#e3d9cc";
+      ctx.font = '400 20px "PingFang SC", sans-serif';
+      ctx.fillText(p.l1, px, 494);
+      ctx.fillText(p.l2, px, 526);
+    });
+
+    // Horizontal Gold Divider
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.24)";
+    ctx.beginPath(); ctx.moveTo(96, 566); ctx.lineTo(W - 96, 566); ctx.stroke();
+
+    // Bottom Action Row: Spring Festival Offline Exhibition Badge + Vermilion CTA Button
+    const rowY = 602;
+    const noticeW = 540, noticeH = 62;
+    const btnW = 390, btnH = 62;
+    const gap = 36;
+    const startX = cx - (noticeW + gap + btnW) / 2;
+
+    // Left: Spring Festival Offline Exhibition Teaser Badge
     ctx.fillStyle = "rgba(219, 185, 136, 0.14)";
-    ctx.fillRect(nx, ny, noticeW, noticeH);
-    ctx.strokeStyle = "rgba(219, 185, 136, 0.68)";
+    ctx.fillRect(startX, rowY, noticeW, noticeH);
+    ctx.strokeStyle = "rgba(219, 185, 136, 0.65)";
     ctx.lineWidth = 1.6;
-    ctx.strokeRect(nx, ny, noticeW, noticeH);
+    ctx.strokeRect(startX, rowY, noticeW, noticeH);
 
-    ctx.fillStyle = "#f0d4a4";
+    ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = '500 26px "PingFang SC", "Songti SC", sans-serif';
-    ctx.fillText("✦  春节期间，敬请期待线下艺术展！", cx, ny + noticeH / 2 + 1);
-    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#f0d4a4";
+    ctx.font = '500 24px "PingFang SC", "Songti SC", sans-serif';
+    ctx.fillText("✦  春节期间，敬请期待线下艺术展！", startX + noticeW / 2, rowY + noticeH / 2 + 1);
 
-    ctx.fillStyle = "#b8ab9a";
-    ctx.font = '400 23px "PingFang SC", sans-serif';
-    ctx.fillText("扫码参加线上社群互动共创 · 遇见同频艺术伙伴", cx, 550);
-
-    // Centered vermilion CTA button
-    const btnW = 390, btnH = 66;
-    const bx = cx - btnW / 2, by = 584, r = 33;
+    // Right: Vermilion CTA button
+    const bx = startX + noticeW + gap, by = rowY, r = 31;
     ctx.beginPath();
     ctx.moveTo(bx + r, by);
     ctx.lineTo(bx + btnW - r, by);
@@ -480,18 +527,14 @@ class AsvaGallery3D {
     ctx.fill();
 
     ctx.fillStyle = "#fffaf4";
-    ctx.textBaseline = "middle";
-    ctx.font = '500 25px "PingFang SC", sans-serif';
-    ctx.fillText("轻触此墙 · 加入艺术社群  ›", cx, by + btnH / 2 + 1);
+    ctx.font = '500 24px "PingFang SC", sans-serif';
+    ctx.fillText("轻触此墙 · 加入艺术社群  ›", bx + btnW / 2, by + btnH / 2 + 1);
 
+    // Footer tagline (verbatim from asva-official)
     ctx.textBaseline = "alphabetic";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(cx - 320, 706); ctx.lineTo(cx + 320, 706); ctx.stroke();
-
-    ctx.fillStyle = "#8a7e72";
-    ctx.font = '400 21px "PingFang SC", sans-serif';
-    ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", cx, 754);
+    ctx.fillStyle = "#9c8f80";
+    ctx.font = '400 20px "Songti SC", "PingFang SC", serif';
+    ctx.fillText("以万物为师，行知合一  ·  探索和发现生命的意义，点亮美好生活", cx, 738);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -503,7 +546,7 @@ class AsvaGallery3D {
 
     const logoImg = new Image();
     logoImg.onload = () => {
-      ctx.drawImage(logoImg, cx - 96, 76, 64, 64);
+      ctx.drawImage(logoImg, cx - 94, 60, 62, 62);
       tex.needsUpdate = true;
     };
     logoImg.src = "assets/asva-logo.png";
