@@ -186,19 +186,18 @@
     </div>
   </div>
 
-  <!-- 全屏高清放大查看 -->
+  <!-- 全屏高清放大查看（再次轻触图片即可缩小返回） -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lightbox-bar">
-      <button class="pill-btn" id="lbCloseBtn" style="color:#f3eae2;border-color:rgba(255,255,255,0.25);">✕ 关闭</button>
       <span id="lbTitle" style="font-family:var(--serif);letter-spacing:0.12em;font-size:14px;"></span>
       <div style="display:flex;gap:6px;align-items:center;">
-        <button class="pill-btn" id="lbZoomOut" style="color:#f3eae2;border-color:rgba(255,255,255,0.25);">−</button>
+        <button class="pill-btn" id="lbZoomOut" style="color:#fff8f0;background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);">−</button>
         <span id="lbScaleText" style="font-size:12px;min-width:44px;text-align:center;">100%</span>
-        <button class="pill-btn" id="lbZoomIn" style="color:#f3eae2;border-color:rgba(255,255,255,0.25);">＋</button>
+        <button class="pill-btn" id="lbZoomIn" style="color:#fff8f0;background:rgba(255,255,255,0.14);border-color:rgba(255,255,255,0.28);">＋</button>
       </div>
     </div>
     <div class="lightbox-stage">
-      <img id="lbImg" src="" alt="">
+      <img id="lbImg" src="" alt="" style="cursor:zoom-out;">
     </div>
   </div>
 
@@ -206,6 +205,6 @@
   <script src="data.js?v=10"></script>
   <script src="audio-engine.js?v=6"></script>
   <script src="gallery3d.js?v=28"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

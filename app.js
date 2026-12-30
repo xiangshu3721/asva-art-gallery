@@ -611,7 +611,12 @@
     a.click();
   });
 
-  $("lbCloseBtn").addEventListener("click", () => lightbox.classList.remove("is-open"));
+  const closeLightbox = () => lightbox.classList.remove("is-open");
+  $("lbCloseBtn")?.addEventListener("click", closeLightbox);
+  lbImg.addEventListener("click", closeLightbox);
+  lightbox.querySelector(".lightbox-stage")?.addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeLightbox();
+  });
   $("lbZoomIn").addEventListener("click", () => updateLbZoom(0.3));
   $("lbZoomOut").addEventListener("click", () => updateLbZoom(-0.3));
 
