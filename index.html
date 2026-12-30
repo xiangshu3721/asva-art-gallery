@@ -8,10 +8,10 @@
   <meta name="description" content="ASVA 活泉 3D 第一人称沉浸式线上艺术画廊：走进四幕东方主题展厅，自由漫步观展、聆听单幅画作语音说明与东方轻音乐。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="嘘｜她声与共振 · ASVA 活泉 3D 线上艺术画廊">
-  <meta property="og:description" content="第一人称走进 4 个东方浪漫主题 3D 展厅，漫步 22 件女性主义艺术作品之间，开启声波共振。">
+  <meta property="og:description" content="第一人称走进 4 个东方浪漫主题 3D 展厅，漫步 24 件女性主义艺术作品之间，开启声波共振。">
   <meta property="og:image" content="https://xiangshu3721.github.io/asva-art-gallery/assets/asva-logo.png">
   <link rel="icon" type="image/png" href="assets/asva-logo.png">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 
@@ -61,7 +61,7 @@
     <div class="panel-hero-row">
       <button class="panel-thumb-btn" id="panelThumbBtn" title="点击放大查看高清原图" aria-label="点击放大查看高清原图">
         <img id="panelThumbImg" src="" alt="">
-        <span class="panel-thumb-zoom" aria-hidden="true">放大</span>
+        <span class="panel-thumb-zoom" id="panelThumbBadge" aria-hidden="true">放大</span>
       </button>
       <div class="panel-hero-meta">
         <h2 class="placard-title" id="placardTitle">作品标题</h2>
@@ -69,7 +69,7 @@
           <span class="placard-artist" id="placardArtist">艺术家</span>
           <span class="placard-size" id="placardSize"></span>
         </div>
-        <div class="panel-thumb-hint">轻触缩略图可全屏缩放细赏</div>
+        <div class="panel-thumb-hint" id="panelThumbHint">轻触缩略图可全屏缩放细赏</div>
       </div>
     </div>
 
@@ -101,10 +101,10 @@
     <div class="overview-inner">
       <div class="overview-toolbar">
         <div class="filter-pills" id="mediumFilters">
-          <button class="act-tab is-active" data-medium="all">全部作品 (22)</button>
+          <button class="act-tab is-active" data-medium="all">全部作品 (24)</button>
           <button class="act-tab" data-medium="AI">AI 共创 (9)</button>
-          <button class="act-tab" data-medium="paint">布面丙烯与油画 (10)</button>
-          <button class="act-tab" data-medium="digital">电子手绘 (3)</button>
+          <button class="act-tab" data-medium="paint">架上绘画 (11)</button>
+          <button class="act-tab" data-medium="digital">数字与交互 (4)</button>
         </div>
         <button class="pill-btn" id="backToSpatialBtn">← 返回 3D 展厅漫步</button>
       </div>
@@ -114,7 +114,7 @@
 
   <!-- 底部 AR 空间漫游 HUD -->
   <div class="bottom-dock">
-    <!-- 左下：四向空间漫步键 + 自动导览 + AR 陀螺仪 -->
+    <!-- 左下：四向空间漫步键 -->
     <div class="dock-left-cluster">
       <div class="dpad" aria-label="空间漫步方向键">
         <button class="dpad-btn dpad-up" data-dpad="forward" aria-label="向前走">↑</button>
@@ -195,10 +195,28 @@
     </div>
   </div>
 
+  <!-- 多页 PDF 艺术作品集在线翻阅器（微信手机端 100% 流畅兼容） -->
+  <div class="pdf-modal" id="pdfModal" aria-hidden="true" role="dialog" aria-label="PDF 艺术作品集阅读器">
+    <div class="pdf-modal-bar">
+      <div class="pdf-bar-left">
+        <span class="pdf-pill-tag">PDF 作品集</span>
+        <span class="pdf-bar-title" id="pdfModalTitle">SaSa's World · 艺术作品集</span>
+      </div>
+      <div class="pdf-bar-right">
+        <span class="pdf-page-counter" id="pdfPageCounter">1 / 10</span>
+        <a class="pdf-download-link" id="pdfDownloadLink" href="assets/sasa-portfolio.pdf" target="_blank" rel="noopener">原版 PDF</a>
+        <button class="pdf-close-btn" id="pdfCloseBtn" aria-label="关闭作品集">✕</button>
+      </div>
+    </div>
+    <div class="pdf-modal-scroll" id="pdfModalScroll">
+      <div class="pdf-modal-pages" id="pdfModalPages"></div>
+    </div>
+  </div>
+
   <script src="lib/three.min.js"></script>
-  <script src="data.js?v=10"></script>
+  <script src="data.js?v=11"></script>
   <script src="audio-engine.js?v=6"></script>
-  <script src="gallery3d.js?v=28"></script>
-  <script src="app.js?v=17"></script>
+  <script src="gallery3d.js?v=29"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>

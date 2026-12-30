@@ -288,7 +288,7 @@ class AsvaGallery3D {
 
     ctx.fillStyle = "#b8ab9a";
     ctx.font = '400 23px "PingFang SC", sans-serif';
-    ctx.fillText("四幕空间  ·  二十二件女性主题作品", 72, 1274);
+    ctx.fillText("四幕空间  ·  二十四件女性主题作品", 72, 1274);
     ctx.fillStyle = "#8a7e72";
     ctx.font = '400 21px "PingFang SC", sans-serif';
     ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", 72, 1320);
@@ -1365,18 +1365,20 @@ class AsvaGallery3D {
         { side: "left", z: -37.0 }
       ],
       3: [
-        { side: "right", z: -46.5 },
-        { side: "right", z: -53.0 },
-        { side: "right", z: -59.5 },
+        { side: "right", z: -45.8 },
+        { side: "right", z: -50.6 },
+        { side: "right", z: -55.4 },
+        { side: "right", z: -60.2 },
         { side: "left", z: -46.5 },
         { side: "left", z: -53.0 },
         { side: "left", z: -59.5 }
       ],
       4: [
         { side: "right", z: -69.5 },
-        { side: "right", z: -76.5 },
-        { side: "left", z: -69.5 },
-        { side: "left", z: -76.5 }
+        { side: "right", z: -75.2 },
+        { side: "left", z: -68.5 },
+        { side: "left", z: -74.5 },
+        { side: "left", z: -80.8 }
       ]
     };
 
@@ -1553,7 +1555,7 @@ class AsvaGallery3D {
 
     // Adjacent wall placard for the QR artwork
     const placardTex = this._makePlacardTexture({
-      id: "23",
+      id: "25",
       medium: "互动共创",
       title: "下一幅，由你共创",
       artist: "ASVA 微信艺术社群",
@@ -1865,18 +1867,20 @@ class AsvaGallery3D {
     ctx.font = '500 23px "PingFang SC", sans-serif';
     ctx.fillText(`NO. ${work.id}  ·  ${work.medium === "AI" ? "AI 共创" : work.medium}`, W / 2, 62);
 
-    // Title
+    // Title (auto-fit font size for longer titles)
     ctx.fillStyle = "#1f1916";
-    ctx.font = '500 44px "Songti SC", "Noto Serif SC", serif';
-    ctx.fillText(`《${work.title}》`, W / 2, 134);
+    const titleStr = `《${work.title}》`;
+    const titleSize = titleStr.length > 12 ? 32 : titleStr.length > 9 ? 38 : 44;
+    ctx.font = `500 ${titleSize}px "Songti SC", "Noto Serif SC", serif`;
+    ctx.fillText(titleStr, W / 2, 134);
 
     // Artist & size
     ctx.fillStyle = "#685447";
     ctx.font = '500 26px "PingFang SC", "Songti SC", serif';
     ctx.fillText(`${work.artist}${work.size ? "  ·  " + work.size : ""}`, W / 2, 198);
 
-    // Crisp vermilion pill button: 「 与作者互动 」
-    const btnW = 294, btnH = 64;
+    // Crisp vermilion pill button: 「 与作者互动 」 or 「 翻阅 PDF 作品集 」
+    const btnW = work.isPdf ? 344 : 294, btnH = 64;
     const bx = (W - btnW) / 2, by = 248, r = 32;
     ctx.beginPath();
     ctx.moveTo(bx + r, by);
@@ -1894,7 +1898,7 @@ class AsvaGallery3D {
 
     ctx.fillStyle = "#fffaf4";
     ctx.font = '600 28px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText("与作者互动  ›", W / 2, by + btnH / 2 + 1);
+    ctx.fillText(work.isPdf ? "翻阅 PDF 作品集  ›" : "与作者互动  ›", W / 2, by + btnH / 2 + 1);
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;

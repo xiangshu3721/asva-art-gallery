@@ -392,6 +392,25 @@ window.ASVA_GALLERY = {
       ]
     },
     {
+      "id": "23",
+      "image": "assets/work-23.jpg",
+      "title": "寻我",
+      "artist": "心晴",
+      "medium": "水彩与综合媒材",
+      "size": "",
+      "year": "",
+      "statement": "镜中影黯，众声扰身\n不识吾形，为愁所缚\n孰为真我，辗转难分\n心曲微鸣，不凭他目以自名",
+      "act": 3,
+      "voiceUrl": "audio/voice-23.mp3",
+      "voiceDuration": "01:10",
+      "aiNote": "在裂纹古镜与纷扰声浪之间，嫩芽自镜面与窗缝悄然生发——心曲虽微，却不再仰赖他人的目光来为自己命名。",
+      "emotions": [
+        "寻我",
+        "不被定义",
+        "心曲微鸣"
+      ]
+    },
+    {
       "id": "06",
       "image": "assets/work-17.jpg",
       "title": "飞天",
@@ -465,6 +484,39 @@ window.ASVA_GALLERY = {
         "身体自主",
         "生命力",
         "自在"
+      ]
+    },
+    {
+      "id": "24",
+      "image": "assets/work-24.jpg",
+      "title": "SaSa's World · 艺术作品集",
+      "artist": "SaSa",
+      "medium": "数字交互 · PDF 作品集",
+      "size": "10 页完整作品集",
+      "year": "2023–2026",
+      "isPdf": true,
+      "pdfUrl": "assets/sasa-portfolio.pdf",
+      "pdfPages": [
+        "assets/sasa-pdf/page-01.jpg",
+        "assets/sasa-pdf/page-02.jpg",
+        "assets/sasa-pdf/page-03.jpg",
+        "assets/sasa-pdf/page-04.jpg",
+        "assets/sasa-pdf/page-05.jpg",
+        "assets/sasa-pdf/page-06.jpg",
+        "assets/sasa-pdf/page-07.jpg",
+        "assets/sasa-pdf/page-08.jpg",
+        "assets/sasa-pdf/page-09.jpg",
+        "assets/sasa-pdf/page-10.jpg"
+      ],
+      "statement": "交互艺术 · 实验影像 —— 用数字艺术讲述我想讲的故事。\n\nSaSa 是一位数字艺术家、Unity 开发者与讲故事的人，关注女性主义与身份认同等社会议题，致力于以交互程序与实验影像让观者在切身体验中重新审视日常。\n\n本作品集共收录 2023–2026 年间 6 件代表作（点击上方封面或下方「翻阅 PDF」即可逐页细览）：\n• A1《眼》(2025) —— 围绕安全边界与凝视关系的交互体验\n• A2《女神造物》(2026) —— 用 VibeCoding 讲述女性神话与创世叙事\n• A3《無限·擴張·原點》(2023) —— 探讨女性生育与身体记忆的实验影像\n• A4《新我》(2024) —— 反思 DeepFake 时代凝视与自我异化的 3D 交互软件\n• A5《留缝 A Little Room》(2026) —— 呈现女性身体与空间挤压的 3D 漫步模拟\n• A6《她的名字 Her Name》(2026) —— 关注阿富汗女性消失的名字的交互叙事",
+      "act": 4,
+      "voiceUrl": "audio/voice-24.mp3",
+      "voiceDuration": "01:20",
+      "aiNote": "从凝视、身体、空间到消失的姓名，SaSa 用代码、影像与交互程序搭建起一座数字女性档案馆——点击即可翻阅完整 10 页 PDF 作品集。",
+      "emotions": [
+        "交互艺术",
+        "实验影像",
+        "女性叙事"
       ]
     }
   ]

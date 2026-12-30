@@ -91,7 +91,9 @@
       state.nearbyIndex = idx;
       if (idx >= 0 && !artworkPanel.classList.contains("is-open")) {
         const w = DATA.artworks[idx];
-        arProximityText.textContent = `NO.${w.id}《${w.title}》 · 点击与作者互动`;
+        arProximityText.textContent = w.isPdf
+          ? `NO.${w.id}《${w.title}》 · 点击翻阅 PDF 作品集`
+          : `NO.${w.id}《${w.title}》 · 点击与作者互动`;
         arProximityBar.classList.add("is-visible");
       } else {
         arProximityBar.classList.remove("is-visible");
@@ -104,7 +106,9 @@
       closeArtworkPanel();
       const w = DATA.artworks[idx];
       if (w) {
-        arProximityText.textContent = `正在赏画 《${w.title}》 · 点击与作者互动`;
+        arProximityText.textContent = w.isPdf
+          ? `正在浏览 《${w.title}》 · 点击翻阅 10 页 PDF 作品集`
+          : `正在赏画 《${w.title}》 · 点击与作者互动`;
         arProximityBar.classList.add("is-visible");
       }
     },
@@ -199,6 +203,20 @@
     resonateIcon.textContent = isRes ? "♥" : "♡";
     resonateCount.textContent = String(state.resonanceCounts[work.id] || 18);
 
+    const zoomBtn = $("zoomArtBtn");
+    const thumbBadge = $("panelThumbBadge");
+    const thumbHint = $("panelThumbHint");
+    if (work.isPdf) {
+      const pageCount = (work.pdfPages || []).length || 10;
+      if (zoomBtn) zoomBtn.textContent = `翻阅 PDF (${pageCount}页)`;
+      if (thumbBadge) thumbBadge.textContent = "翻阅 PDF";
+      if (thumbHint) thumbHint.textContent = `轻触封面或下方按钮翻阅完整 ${pageCount} 页 PDF 作品集`;
+    } else {
+      if (zoomBtn) zoomBtn.textContent = "放大原图";
+      if (thumbBadge) thumbBadge.textContent = "放大";
+      if (thumbHint) thumbHint.textContent = "轻触缩略图可全屏缩放细赏";
+    }
+
     arProximityBar.classList.remove("is-visible");
     artworkPanel.classList.add("is-open");
   }
@@ -242,8 +260,10 @@
     const filtered = DATA.artworks.filter((w) => {
       if (state.mediumFilter === "all") return true;
       if (state.mediumFilter === "AI") return w.medium === "AI";
-      if (state.mediumFilter === "digital") return w.medium.includes("电子手绘");
-      return w.medium.includes("丙烯") || w.medium.includes("油画");
+      if (state.mediumFilter === "digital") {
+        return w.isPdf || w.medium.includes("电子手绘") || w.medium.includes("数字");
+      }
+      return w.medium.includes("丙烯") || w.medium.includes("油画") || w.medium.includes("水彩");
     });
 
     filtered.forEach((w) => {
@@ -459,10 +479,70 @@
     img.src = work.image;
   }
 
-  // ========== 8. Lightbox ==========
+  // ========== 8. Lightbox & Multi-Page PDF Reader ==========
+  const pdfModal = $("pdfModal");
+  const pdfModalTitle = $("pdfModalTitle");
+  const pdfPageCounter = $("pdfPageCounter");
+  const pdfDownloadLink = $("pdfDownloadLink");
+  const pdfModalScroll = $("pdfModalScroll");
+  const pdfModalPages = $("pdfModalPages");
+  let pdfLoadedWorkId = null;
+
+  function openPdfModal(work) {
+    if (!work || !work.isPdf || !pdfModal) return;
+    const pages = work.pdfPages || [];
+    pdfModalTitle.textContent = `${work.title} · ${work.artist}`;
+    if (pdfDownloadLink && work.pdfUrl) {
+      pdfDownloadLink.href = work.pdfUrl;
+    }
+    if (pdfLoadedWorkId !== work.id) {
+      pdfLoadedWorkId = work.id;
+      pdfModalPages.innerHTML = pages
+        .map(
+          (src, idx) => `
+            <figure class="pdf-page-card" data-page="${idx + 1}">
+              <img src="${src}" alt="${work.title} 第 ${idx + 1} 页" loading="${idx < 2 ? "eager" : "lazy"}" decoding="async">
+              <figcaption class="pdf-page-badge">P.${String(idx + 1).padStart(2, "0")} / ${String(pages.length).padStart(2, "0")}</figcaption>
+            </figure>
+          `
+        )
+        .join("");
+    }
+    pdfPageCounter.textContent = `1 / ${pages.length}`;
+    pdfModalScroll.scrollTop = 0;
+    pdfModal.classList.add("is-open");
+    pdfModal.setAttribute("aria-hidden", "false");
+  }
+
+  function closePdfModal() {
+    if (!pdfModal) return;
+    pdfModal.classList.remove("is-open");
+    pdfModal.setAttribute("aria-hidden", "true");
+  }
+
+  pdfModalScroll?.addEventListener("scroll", () => {
+    const cards = pdfModalPages?.querySelectorAll(".pdf-page-card");
+    if (!cards || !cards.length) return;
+    const scrollMid = pdfModalScroll.scrollTop + pdfModalScroll.clientHeight * 0.35;
+    let current = 1;
+    cards.forEach((card, i) => {
+      if (card.offsetTop <= scrollMid) current = i + 1;
+    });
+    pdfPageCounter.textContent = `${current} / ${cards.length}`;
+  }, { passive: true });
+
+  $("pdfCloseBtn")?.addEventListener("click", closePdfModal);
+  pdfModalScroll?.addEventListener("click", (e) => {
+    if (e.target === pdfModalScroll || e.target === pdfModalPages) closePdfModal();
+  });
+
   function openLightbox() {
     const work = DATA.artworks[state.activeIndex];
     if (!work) return;
+    if (work.isPdf) {
+      openPdfModal(work);
+      return;
+    }
     state.lbScale = 1;
     lbImg.src = work.image;
     lbImg.style.transform = "scale(1)";
