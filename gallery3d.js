@@ -1491,17 +1491,32 @@ class AsvaGallery3D {
       group.add(hitPad);
       this.artworkMeshes.push(hitPad);
 
-      // Museum Wall Placard right beside the painting (墙面纸贴，含「与作者互动」点击入口)
+      // Museum Wall Placard right beside the painting (墙面纸贴，含「与作者互动」及可选「聆听画作乐曲」直达按钮)
       const placardTex = this._makePlacardTexture(work);
+      const hasSong = Boolean(work.songUrl);
+      const placardW = hasSong ? 0.88 : 0.82;
+      const placardH = hasSong ? 0.72 : 0.54;
 
       const placardMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.82, 0.54),
+        new THREE.PlaneGeometry(placardW, placardH),
         new THREE.MeshBasicMaterial({ map: placardTex })
       );
-      placardMesh.position.set(defaultW / 2 + 0.56, -0.32, 0.02);
+      placardMesh.position.set(defaultW / 2 + 0.56, hasSong ? -0.26 : -0.32, 0.02);
       placardMesh.userData = { workIndex: globalIdx, workId: work.id, isPlacard: true };
       group.add(placardMesh);
       this.artworkMeshes.push(placardMesh);
+
+      if (hasSong) {
+        // Dedicated clickable hit-zone right over the bottom music pill on the white paper placard
+        const songBtnHit = new THREE.Mesh(
+          new THREE.PlaneGeometry(placardW * 0.92, placardH * 0.34),
+          new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+        );
+        songBtnHit.position.set(0, -placardH * 0.30, 0.015);
+        songBtnHit.userData = { workIndex: globalIdx, workId: work.id, isSongBtn: true };
+        placardMesh.add(songBtnHit);
+        this.artworkMeshes.push(songBtnHit);
+      }
 
       // Assign lightweight warm placeholder immediately so frame never looks broken while loading
       if (!this._loadingPlaceholderTex) {
@@ -1885,9 +1900,10 @@ class AsvaGallery3D {
     this.scene.add(this.reticleGroup);
   }
 
-  // Wall paper placard texture with clear vermilion '与作者互动' button (crisp & iOS VRAM-safe)
+  // Wall paper placard texture with clear vermilion '与作者互动' button + optional dedicated song button (crisp & iOS VRAM-safe)
   _makePlacardTexture(work) {
-    const W = 540, H = 360;
+    const hasSong = Boolean(work.songUrl);
+    const W = 540, H = hasSong ? 468 : 360;
     const scale = 1.5;
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(W * scale);
@@ -1909,40 +1925,65 @@ class AsvaGallery3D {
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#85766b";
     ctx.font = '500 23px "PingFang SC", sans-serif';
-    ctx.fillText(`NO. ${work.id}  ·  ${work.medium === "AI" ? "AI 共创" : work.medium}`, W / 2, 62);
+    ctx.fillText(`NO. ${work.id}  ·  ${work.medium === "AI" ? "AI 共创" : work.medium}`, W / 2, 58);
 
     // Title (auto-fit font size for longer titles)
     ctx.fillStyle = "#1f1916";
     const titleStr = `《${work.title}》`;
     const titleSize = titleStr.length > 12 ? 32 : titleStr.length > 9 ? 38 : 44;
     ctx.font = `500 ${titleSize}px "Songti SC", "Noto Serif SC", serif`;
-    ctx.fillText(titleStr, W / 2, 134);
+    ctx.fillText(titleStr, W / 2, 126);
 
     // Artist & size
     ctx.fillStyle = "#685447";
     ctx.font = '500 26px "PingFang SC", "Songti SC", serif';
-    ctx.fillText(`${work.artist}${work.size ? "  ·  " + work.size : ""}`, W / 2, 198);
+    ctx.fillText(`${work.artist}${work.size ? "  ·  " + work.size : ""}`, W / 2, 186);
 
-    // Crisp vermilion pill button: 「 与作者互动 」 or 「 翻阅 PDF 作品集 」
-    const btnW = work.isPdf ? 344 : 294, btnH = 64;
-    const bx = (W - btnW) / 2, by = 248, r = 32;
-    ctx.beginPath();
-    ctx.moveTo(bx + r, by);
-    ctx.lineTo(bx + btnW - r, by);
-    ctx.quadraticCurveTo(bx + btnW, by, bx + btnW, by + r);
-    ctx.lineTo(bx + btnW, by + btnH - r);
-    ctx.quadraticCurveTo(bx + btnW, by + btnH, bx + btnW - r, by + btnH);
-    ctx.lineTo(bx + r, by + btnH);
-    ctx.quadraticCurveTo(bx, by + btnH, bx, by + btnH - r);
-    ctx.lineTo(bx, by + r);
-    ctx.quadraticCurveTo(bx, by, bx + r, by);
-    ctx.closePath();
-    ctx.fillStyle = "#b33d2e";
-    ctx.fill();
+    const drawPill = (bx, by, btnW, btnH, r, fill, stroke) => {
+      ctx.beginPath();
+      ctx.moveTo(bx + r, by);
+      ctx.lineTo(bx + btnW - r, by);
+      ctx.quadraticCurveTo(bx + btnW, by, bx + btnW, by + r);
+      ctx.lineTo(bx + btnW, by + btnH - r);
+      ctx.quadraticCurveTo(bx + btnW, by + btnH, bx + btnW - r, by + btnH);
+      ctx.lineTo(bx + r, by + btnH);
+      ctx.quadraticCurveTo(bx, by + btnH, bx, by + btnH - r);
+      ctx.lineTo(bx, by + r);
+      ctx.quadraticCurveTo(bx, by, bx + r, by);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+    };
+
+    // Button 1: Crisp vermilion pill button: 「 与作者互动 」 or 「 翻阅 PDF 作品集 」
+    const btnW = work.isPdf ? 344 : 316, btnH = 62;
+    const bx = (W - btnW) / 2, by = hasSong ? 236 : 248;
+    drawPill(bx, by, btnW, btnH, 31, "#b33d2e");
 
     ctx.fillStyle = "#fffaf4";
-    ctx.font = '600 28px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.font = '600 27px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText(work.isPdf ? "翻阅 PDF 作品集  ›" : "与作者互动  ›", W / 2, by + btnH / 2 + 1);
+
+    // Button 2 (only for artworks with dedicated songs): Obsidian-Gold Music Pill right on the white paper placard!
+    if (hasSong) {
+      const mW = 436, mH = 98;
+      const mx = (W - mW) / 2, my = 326;
+      drawPill(mx, my, mW, mH, 18, "#231e1b", "#d4b078");
+
+      ctx.fillStyle = "#f2d6a2";
+      ctx.font = '600 26px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText("♪  点击聆听画作专属音乐  ▶", W / 2, my + 34);
+
+      ctx.fillStyle = "#dfd4c6";
+      ctx.font = '400 20px "PingFang SC", "Songti SC", serif';
+      const label = work.songTitle ? `《${work.songTitle}》` : "原声主题曲";
+      ctx.fillText(label, W / 2, my + 70);
+    }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -2292,6 +2333,18 @@ class AsvaGallery3D {
         this.targetPitch = 0.03;
         this.isGliding = true;
         return;
+      }
+      // If user tapped the dedicated music pill on a white paper placard, play/pause song immediately!
+      const songBtnHit = artHits.find((h) => h.distance < 42 && h.object.userData.isSongBtn);
+      if (songBtnHit) {
+        const sIdx = songBtnHit.object.userData.workIndex;
+        if (typeof sIdx === "number") {
+          this.autoTour = false;
+          if (this.cb.onAutoTourStop) this.cb.onAutoTourStop();
+          this.walkToArtwork(sIdx, false);
+          if (this.cb.onToggleArtworkSong) this.cb.onToggleArtworkSong(sIdx);
+          return;
+        }
       }
       // If user tapped directly on a placard, prioritize it even if overlapping padded art hit-area
       const placardHit = artHits.find((h) => h.distance < 42 && h.object.userData.isPlacard);

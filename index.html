@@ -11,7 +11,7 @@
   <meta property="og:description" content="第一人称走进 4 个东方浪漫主题 3D 展厅，漫步 30 件女性主义艺术作品之间，开启声波共振。">
   <meta property="og:image" content="https://xiangshu3721.github.io/asva-art-gallery/assets/asva-logo.png">
   <link rel="icon" type="image/png" href="assets/asva-logo.png">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 
@@ -40,6 +40,21 @@
     </div>
   </header>
 
+  <!-- 画作专属乐曲悬浮迷你播放器（播放某幅画的专属歌曲时显示，不遮挡 3D 赏画） -->
+  <div class="song-float-bar" id="songFloatBar" aria-live="polite">
+    <div class="song-float-left">
+      <span class="music-bars song-float-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="song-float-meta">
+        <span class="song-float-title" id="songFloatTitle">《寻我 · 低喃埙声版》</span>
+        <span class="song-float-time" id="songFloatTime">00:00 / 03:57</span>
+      </div>
+    </div>
+    <div class="song-float-actions">
+      <button class="song-float-btn" id="songFloatToggleBtn" aria-label="暂停或继续播放">❚❚</button>
+      <button class="song-float-btn song-float-close" id="songFloatStopBtn" aria-label="停止播放">✕</button>
+    </div>
+  </div>
+
   <!-- 空间驻足 AR 轻提示条（走到某幅画附近自动浮现） -->
   <div class="ar-proximity-bar" id="arProximityBar">
     <button class="ar-proximity-btn" id="arProximityBtn">
@@ -48,8 +63,8 @@
     </button>
   </div>
 
-  <!-- 右侧滑出：单幅画作详细介绍 + 语音说明浮窗（不遮挡左侧 3D 画作） -->
-  <aside class="artwork-panel" id="artworkPanel" aria-label="画作介绍与语音说明">
+  <!-- 右侧滑出：单幅画作详细介绍（不遮挡左侧 3D 画作） -->
+  <aside class="artwork-panel" id="artworkPanel" aria-label="画作介绍">
     <div class="panel-head">
       <div class="placard-meta-top">
         <span class="placard-num" id="placardNum">NO. 01</span>
@@ -70,6 +85,19 @@
           <span class="placard-size" id="placardSize"></span>
         </div>
         <div class="panel-thumb-hint" id="panelThumbHint">轻触缩略图可全屏缩放细赏</div>
+      </div>
+    </div>
+
+    <!-- 画作专属乐曲播放器（仅配有专属歌曲的作品显示） -->
+    <div class="panel-song-card" id="panelSongCard" hidden>
+      <button class="panel-song-play" id="panelSongPlayBtn" type="button" aria-label="播放画作专属乐曲">▶</button>
+      <div class="panel-song-info">
+        <div class="panel-song-head">
+          <span class="panel-song-label">♪ 画作专属乐曲</span>
+          <span class="panel-song-time" id="panelSongTime">00:00 / 03:57</span>
+        </div>
+        <div class="panel-song-title" id="panelSongTitle">寻我 · 低喃埙声版</div>
+        <div class="panel-song-track"><div class="panel-song-fill" id="panelSongFill"></div></div>
       </div>
     </div>
 
@@ -249,9 +277,9 @@
   </div>
 
   <script src="lib/three.min.js"></script>
-  <script src="data.js?v=19"></script>
-  <script src="audio-engine.js?v=6"></script>
-  <script src="gallery3d.js?v=35"></script>
-  <script src="app.js?v=23"></script>
+  <script src="data.js?v=20"></script>
+  <script src="audio-engine.js?v=7"></script>
+  <script src="gallery3d.js?v=36"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>

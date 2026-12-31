@@ -47,6 +47,14 @@ class AsvaAudioEngine {
     this.onVoiceStateChange = null;
     this.onVoiceProgress = null;
     this.onBgmStateChange = null;
+
+    // Dedicated Artwork Song State (单幅画作专属乐曲)
+    this.songEl = null;
+    this.isSongPlaying = false;
+    this.currentSongWork = null;
+    this.bgmWasPlayingBeforeSong = false;
+    this.onSongStateChange = null;
+    this.onSongProgress = null;
   }
 
   _activateIosPlaybackChannel() {
@@ -438,6 +446,74 @@ class AsvaAudioEngine {
 
     if (this.onVoiceProgress) this.onVoiceProgress(0, 0, this.simDuration);
     if (this.onVoiceStateChange) this.onVoiceStateChange(false, "idle", prevId);
+  }
+
+  /**
+   * Play / pause a dedicated song composed for a specific artwork (单幅画作专属乐曲)
+   */
+  toggleArtworkSong(work) {
+    if (!work || !work.songUrl) return;
+    this._activateIosPlaybackChannel();
+
+    // If tapping the currently loaded song -> toggle pause/resume
+    if (this.songEl && this.currentSongWork && this.currentSongWork.id === work.id) {
+      if (this.isSongPlaying) {
+        this.songEl.pause();
+        this.isSongPlaying = false;
+        if (this.onSongStateChange) this.onSongStateChange(false, work);
+        if (this.bgmWasPlayingBeforeSong) this.startBgm();
+      } else {
+        this.bgmWasPlayingBeforeSong = this.isBgmPlaying;
+        if (this.isBgmPlaying) this.stopBgm();
+        this.songEl.play().catch(() => {});
+        this.isSongPlaying = true;
+        if (this.onSongStateChange) this.onSongStateChange(true, work);
+      }
+      return;
+    }
+
+    // Switching to a new song
+    this.stopArtworkSong(false);
+    this.bgmWasPlayingBeforeSong = this.isBgmPlaying;
+    if (this.isBgmPlaying) this.stopBgm();
+
+    const el = new Audio(work.songUrl);
+    el.setAttribute("playsinline", "");
+    el.setAttribute("webkit-playsinline", "");
+    el.volume = 0.92;
+    this.songEl = el;
+    this.currentSongWork = work;
+    this.isSongPlaying = true;
+
+    el.addEventListener("timeupdate", () => {
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+      const pct = dur > 0 ? el.currentTime / dur : 0;
+      if (this.onSongProgress) this.onSongProgress(pct, el.currentTime, dur, work);
+    });
+    el.addEventListener("ended", () => {
+      this.stopArtworkSong(true);
+    });
+    el.play().catch(() => {});
+    if (this.onSongStateChange) this.onSongStateChange(true, work);
+  }
+
+  stopArtworkSong(resumeBgm = true) {
+    const prev = this.currentSongWork;
+    if (this.songEl) {
+      try {
+        this.songEl.pause();
+        this.songEl.currentTime = 0;
+      } catch {}
+      this.songEl = null;
+    }
+    this.isSongPlaying = false;
+    this.currentSongWork = null;
+    if (this.onSongProgress) this.onSongProgress(0, 0, 0, prev);
+    if (this.onSongStateChange) this.onSongStateChange(false, null);
+    if (resumeBgm && this.bgmWasPlayingBeforeSong) {
+      this.bgmWasPlayingBeforeSong = false;
+      this.startBgm();
+    }
   }
 }
 

@@ -130,7 +130,9 @@
         const w = DATA.artworks[idx];
         arProximityText.textContent = w.isPdf
           ? `NO.${w.id}《${w.title}》 · 点击翻阅 PDF 作品集`
-          : `NO.${w.id}《${w.title}》 · 点击与作者互动`;
+          : w.songUrl
+            ? `♪ NO.${w.id}《${w.title}》配有专属乐曲 · 点击白纸聆听或互动`
+            : `NO.${w.id}《${w.title}》 · 点击与作者互动`;
         arProximityBar.classList.add("is-visible");
       } else {
         arProximityBar.classList.remove("is-visible");
@@ -145,7 +147,9 @@
       if (w) {
         arProximityText.textContent = w.isPdf
           ? `正在浏览 《${w.title}》 · 点击翻阅 10 页 PDF 作品集`
-          : `正在赏画 《${w.title}》 · 点击与作者互动`;
+          : w.songUrl
+            ? `♪ 正在赏画 《${w.title}》 · 点击右侧白纸聆听专属音乐`
+            : `正在赏画 《${w.title}》 · 点击与作者互动`;
         arProximityBar.classList.add("is-visible");
       }
     },
@@ -158,6 +162,13 @@
         return;
       }
       openArtworkPanel(idx);
+    },
+    onToggleArtworkSong: (idx) => {
+      const w = DATA.artworks[idx];
+      if (w && w.songUrl) {
+        bgmAutoUnlocked = true;
+        audio.toggleArtworkSong(w);
+      }
     },
     onAutoTourStop: () => {
       state.autoTour = false;
@@ -247,6 +258,7 @@
     resonateIcon.textContent = isRes ? "♥" : "♡";
     resonateCount.textContent = String(state.resonanceCounts[work.id] || 18);
     updateGuestbookBadge(work.id);
+    syncPanelSongCard(work);
 
     const zoomBtn = $("zoomArtBtn");
     const thumbBadge = $("panelThumbBadge");
@@ -270,6 +282,75 @@
     artworkPanel.classList.remove("is-open");
     if (audio.isVoicePlaying) audio.stopVoiceGuide();
   }
+
+  // Dedicated Artwork Song UI Sync (画作专属乐曲播放器)
+  const songFloatBar = $("songFloatBar");
+  const songFloatTitle = $("songFloatTitle");
+  const songFloatTime = $("songFloatTime");
+  const songFloatToggleBtn = $("songFloatToggleBtn");
+  const songFloatStopBtn = $("songFloatStopBtn");
+  const panelSongCard = $("panelSongCard");
+  const panelSongPlayBtn = $("panelSongPlayBtn");
+  const panelSongTitle = $("panelSongTitle");
+  const panelSongTime = $("panelSongTime");
+  const panelSongFill = $("panelSongFill");
+
+  function syncPanelSongCard(work) {
+    if (!panelSongCard) return;
+    if (!work || !work.songUrl) {
+      panelSongCard.hidden = true;
+      return;
+    }
+    panelSongCard.hidden = false;
+    const isCurrent = audio.currentSongWork && audio.currentSongWork.id === work.id;
+    const isPlayingThis = isCurrent && audio.isSongPlaying;
+    if (panelSongTitle) panelSongTitle.textContent = work.songTitle || `《${work.title}》原声`;
+    if (panelSongPlayBtn) panelSongPlayBtn.textContent = isPlayingThis ? "❚❚" : "▶";
+    if (!isCurrent) {
+      if (panelSongTime) panelSongTime.textContent = `00:00 / ${work.songDuration || "03:57"}`;
+      if (panelSongFill) panelSongFill.style.width = "0%";
+    }
+  }
+
+  audio.onSongStateChange = (playing, work) => {
+    if (songFloatBar) {
+      if (work) {
+        songFloatBar.classList.add("is-visible");
+        songFloatBar.classList.toggle("is-playing", playing);
+        if (songFloatTitle) songFloatTitle.textContent = `《${work.songTitle || work.title}》`;
+        if (songFloatToggleBtn) songFloatToggleBtn.textContent = playing ? "❚❚" : "▶";
+      } else {
+        songFloatBar.classList.remove("is-visible", "is-playing");
+      }
+    }
+    const active = DATA.artworks[state.activeIndex];
+    if (active) syncPanelSongCard(active);
+  };
+
+  audio.onSongProgress = (pct, elapsed, duration, work) => {
+    const durText = duration > 0 ? formatSec(duration) : (work?.songDuration || "03:57");
+    const timeStr = `${formatSec(elapsed)} / ${durText}`;
+    if (songFloatTime) songFloatTime.textContent = timeStr;
+    const active = DATA.artworks[state.activeIndex];
+    if (active && work && active.id === work.id) {
+      if (panelSongTime) panelSongTime.textContent = timeStr;
+      if (panelSongFill) panelSongFill.style.width = `${Math.min(100, Math.max(0, pct * 100)).toFixed(1)}%`;
+    }
+  };
+
+  panelSongPlayBtn?.addEventListener("click", () => {
+    const work = DATA.artworks[state.activeIndex];
+    if (work && work.songUrl) {
+      bgmAutoUnlocked = true;
+      audio.toggleArtworkSong(work);
+    }
+  });
+  songFloatToggleBtn?.addEventListener("click", () => {
+    if (audio.currentSongWork) audio.toggleArtworkSong(audio.currentSongWork);
+  });
+  songFloatStopBtn?.addEventListener("click", () => {
+    audio.stopArtworkSong(true);
+  });
 
   // Audio Callbacks
   audio.onBgmStateChange = (playing) => {
@@ -317,6 +398,7 @@
       const card = document.createElement("article");
       card.className = "overview-card";
       const thumbSrc = w.image.replace("assets/", "assets/thumbs/");
+      const songTag = w.songUrl ? `<span class="overview-song-tag">♪ 含乐曲</span>` : "";
       card.innerHTML = `
         <div class="overview-thumb"><img src="${thumbSrc}" alt="${w.title}" loading="lazy" decoding="async"></div>
         <div class="overview-meta">
@@ -324,7 +406,7 @@
             <span>NO. ${w.id} · ${act ? act.roman : ""}</span>
             <span>${w.medium === "AI" ? "AI 共创" : w.medium}</span>
           </div>
-          <h3>${w.title}</h3>
+          <h3>${w.title}${songTag}</h3>
           <p>${w.artist}${w.size ? ` · ${w.size}` : ""}</p>
         </div>
       `;
