@@ -209,6 +209,7 @@
     resonateBtn.classList.toggle("is-resonated", isRes);
     resonateIcon.textContent = isRes ? "♥" : "♡";
     resonateCount.textContent = String(state.resonanceCounts[work.id] || 18);
+    updateGuestbookBadge(work.id);
 
     const zoomBtn = $("zoomArtBtn");
     const thumbBadge = $("panelThumbBadge");
@@ -623,15 +624,263 @@
   resonateBtn.addEventListener("click", () => {
     const work = DATA.artworks[state.activeIndex];
     if (!work) return;
+    let delta = 1;
     if (state.resonatedIds.has(work.id)) {
       state.resonatedIds.delete(work.id);
       state.resonanceCounts[work.id]--;
+      delta = -1;
     } else {
       state.resonatedIds.add(work.id);
       state.resonanceCounts[work.id]++;
       audio.playGentleChime(659.25);
     }
+    syncLikeToServer(work.id, delta);
     openArtworkPanel(state.activeIndex);
+  });
+
+  // ========== 10. Visitor Guestbook (观众寄语与感悟，支持全员共享服务端持久化 + 静态端本地回退) ==========
+  const GUESTBOOK_API_BASE = (DATA.guestbookApiBase || "").replace(/\/$/, "");
+  const LOCAL_GB_KEY = "asva_gallery_guestbook_v1";
+  const LOCAL_NICK_KEY = "asva_gallery_nickname_v1";
+  const guestbookState = {
+    serverReady: false,
+    counts: {},
+    cache: {}
+  };
+
+  const guestbookModal = $("guestbookModal");
+  const guestbookWorkTitle = $("guestbookWorkTitle");
+  const guestbookList = $("guestbookList");
+  const guestbookForm = $("guestbookForm");
+  const guestbookAuthorInput = $("guestbookAuthorInput");
+  const guestbookTextInput = $("guestbookTextInput");
+  const guestbookCharTip = $("guestbookCharTip");
+  const guestbookSubmitBtn = $("guestbookSubmitBtn");
+
+  function readLocalGuestbook() {
+    try {
+      const raw = localStorage.getItem(LOCAL_GB_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveLocalGuestbook(map) {
+    try {
+      localStorage.setItem(LOCAL_GB_KEY, JSON.stringify(map));
+    } catch {}
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatCommentTime(iso) {
+    try {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "刚刚";
+      const diff = (Date.now() - d.getTime()) / 1000;
+      if (diff < 60) return "刚刚";
+      if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} 小时前`;
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      return `${m}-${day} ${hh}:${mm}`;
+    } catch {
+      return "刚刚";
+    }
+  }
+
+  function updateGuestbookBadge(workId) {
+    const countEl = $("guestbookCount");
+    const teaserEl = $("guestbookTeaserText");
+    const localMap = readLocalGuestbook();
+    const localLen = Array.isArray(localMap[workId]) ? localMap[workId].length : 0;
+    const n = guestbookState.serverReady
+      ? (guestbookState.counts[workId] || 0)
+      : Math.max(guestbookState.counts[workId] || 0, localLen);
+    if (countEl) countEl.textContent = String(n);
+    if (teaserEl) {
+      teaserEl.textContent = n > 0
+        ? `观众寄语与感悟（${n} 条）· 点击查看或留下心声`
+        : "观众寄语与感悟 · 成为第一位留下心声的观展者";
+    }
+  }
+
+  async function loadGuestbookCounts() {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
+      const res = await fetch(`${GUESTBOOK_API_BASE}/api/comments`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json && json.ok && json.counts) {
+        guestbookState.serverReady = true;
+        guestbookState.counts = json.counts;
+        if (json.likes && typeof json.likes === "object") {
+          Object.entries(json.likes).forEach(([wid, delta]) => {
+            if (typeof state.resonanceCounts[wid] === "number") {
+              state.resonanceCounts[wid] += Number(delta) || 0;
+            }
+          });
+        }
+        const active = DATA.artworks[state.activeIndex];
+        if (active) updateGuestbookBadge(active.id);
+      }
+    } catch {
+      // Pure static hosting fallback (GitHub Pages)
+    }
+  }
+
+  function syncLikeToServer(workId, delta) {
+    if (!guestbookState.serverReady) return;
+    fetch(`${GUESTBOOK_API_BASE}/api/likes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ workId, delta })
+    }).catch(() => {});
+  }
+
+  function renderGuestbookList(comments) {
+    if (!guestbookList) return;
+    if (!comments || !comments.length) {
+      guestbookList.innerHTML = `<div class="guestbook-empty">此刻尚无寄语<br>写下你的感受，成为第一位与这幅画共振的人 ✦</div>`;
+      return;
+    }
+    guestbookList.innerHTML = comments
+      .map(
+        (c) => `
+          <article class="guestbook-item">
+            <div class="guestbook-item-head">
+              <span class="guestbook-item-author">${escapeHtml(c.author || "匿名观展者")}</span>
+              <span class="guestbook-item-time">${formatCommentTime(c.createdAt)}</span>
+            </div>
+            <div class="guestbook-item-text">${escapeHtml(c.text)}</div>
+          </article>
+        `
+      )
+      .join("");
+  }
+
+  async function openGuestbookModal() {
+    const work = DATA.artworks[state.activeIndex];
+    if (!work || !guestbookModal) return;
+    guestbookWorkTitle.textContent = `NO.${work.id}《${work.title}》`;
+    try {
+      const savedNick = localStorage.getItem(LOCAL_NICK_KEY);
+      if (savedNick && guestbookAuthorInput && !guestbookAuthorInput.value) {
+        guestbookAuthorInput.value = savedNick;
+      }
+    } catch {}
+    guestbookModal.classList.add("is-open");
+    guestbookModal.setAttribute("aria-hidden", "false");
+
+    // Show cached/local list immediately, then refresh from live server if available
+    const localMap = readLocalGuestbook();
+    const initial = guestbookState.cache[work.id] || localMap[work.id] || [];
+    renderGuestbookList(initial);
+
+    try {
+      const res = await fetch(`${GUESTBOOK_API_BASE}/api/comments?workId=${encodeURIComponent(work.id)}`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.ok && Array.isArray(json.comments)) {
+          guestbookState.serverReady = true;
+          guestbookState.cache[work.id] = json.comments;
+          guestbookState.counts[work.id] = json.comments.length;
+          renderGuestbookList(json.comments);
+          updateGuestbookBadge(work.id);
+        }
+      }
+    } catch {}
+  }
+
+  function closeGuestbookModal() {
+    if (!guestbookModal) return;
+    guestbookModal.classList.remove("is-open");
+    guestbookModal.setAttribute("aria-hidden", "true");
+  }
+
+  $("openGuestbookBtn")?.addEventListener("click", openGuestbookModal);
+  $("guestbookTeaserBtn")?.addEventListener("click", openGuestbookModal);
+  $("closeGuestbookBtn")?.addEventListener("click", closeGuestbookModal);
+  guestbookModal?.addEventListener("click", (e) => {
+    if (e.target === guestbookModal) closeGuestbookModal();
+  });
+
+  guestbookTextInput?.addEventListener("input", () => {
+    if (guestbookCharTip) guestbookCharTip.textContent = `${guestbookTextInput.value.length} / 200`;
+  });
+
+  guestbookForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const work = DATA.artworks[state.activeIndex];
+    if (!work) return;
+    const author = (guestbookAuthorInput?.value || "").trim() || "匿名观展者";
+    const text = (guestbookTextInput?.value || "").trim();
+    if (!text) return;
+
+    try {
+      if (guestbookAuthorInput?.value.trim()) {
+        localStorage.setItem(LOCAL_NICK_KEY, guestbookAuthorInput.value.trim());
+      }
+    } catch {}
+
+    guestbookSubmitBtn.disabled = true;
+    guestbookSubmitBtn.textContent = "提交中…";
+
+    let posted = null;
+    try {
+      const res = await fetch(`${GUESTBOOK_API_BASE}/api/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workId: work.id, author, text })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.ok && json.comment) {
+          guestbookState.serverReady = true;
+          posted = json.comment;
+        }
+      }
+    } catch {}
+
+    if (!posted) {
+      posted = {
+        id: `${Date.now()}`,
+        author,
+        text,
+        createdAt: new Date().toISOString()
+      };
+      const localMap = readLocalGuestbook();
+      if (!Array.isArray(localMap[work.id])) localMap[work.id] = [];
+      localMap[work.id].unshift(posted);
+      saveLocalGuestbook(localMap);
+    }
+
+    const list = Array.isArray(guestbookState.cache[work.id]) ? [...guestbookState.cache[work.id]] : [...(readLocalGuestbook()[work.id] || [])];
+    if (!list.some((c) => c.id === posted.id)) list.unshift(posted);
+    guestbookState.cache[work.id] = list;
+    guestbookState.counts[work.id] = list.length;
+
+    renderGuestbookList(list);
+    updateGuestbookBadge(work.id);
+    audio.playGentleChime(587.33);
+
+    guestbookTextInput.value = "";
+    if (guestbookCharTip) guestbookCharTip.textContent = "0 / 200";
+    guestbookSubmitBtn.disabled = false;
+    guestbookSubmitBtn.textContent = "留下寄语";
   });
 
   // D-Pad press-and-hold walking
@@ -711,4 +960,5 @@
   initVoiceWaveBars();
   buildActNav();
   initWechatQr();
+  loadGuestbookCounts();
 })();

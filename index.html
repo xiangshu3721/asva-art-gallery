@@ -11,7 +11,7 @@
   <meta property="og:description" content="第一人称走进 4 个东方浪漫主题 3D 展厅，漫步 28 件女性主义艺术作品之间，开启声波共振。">
   <meta property="og:image" content="https://xiangshu3721.github.io/asva-art-gallery/assets/asva-logo.png">
   <link rel="icon" type="image/png" href="assets/asva-logo.png">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 
@@ -79,6 +79,13 @@
         <div class="ai-note-title"><span class="star-mark" aria-hidden="true">✦</span> ASVA 诗意策展导读</div>
         <div id="placardAiNote"></div>
       </div>
+      <button class="guestbook-teaser-btn" id="guestbookTeaserBtn" type="button">
+        <span class="guestbook-teaser-left">
+          <span aria-hidden="true">✎</span>
+          <span id="guestbookTeaserText">观众寄语与感悟 · 查看或留下你的心声</span>
+        </span>
+        <span aria-hidden="true">›</span>
+      </button>
     </div>
 
     <div class="placard-footer">
@@ -90,6 +97,10 @@
         <button class="resonate-btn" id="resonateBtn">
           <span id="resonateIcon">♡</span>
           <span id="resonateCount">18</span>
+        </button>
+        <button class="resonate-btn" id="openGuestbookBtn">
+          <span>✎ 寄语</span>
+          <span id="guestbookCount">0</span>
         </button>
         <button class="resonate-btn" id="openTicketBtn">共振藏票</button>
       </div>
@@ -165,6 +176,29 @@
     </div>
   </div>
 
+  <!-- 观众寄语与感悟留言墙弹窗 -->
+  <div class="modal-backdrop" id="guestbookModal" aria-hidden="true">
+    <div class="dialog-card guestbook-card">
+      <button class="dialog-close" id="closeGuestbookBtn" aria-label="关闭">✕</button>
+      <div class="guestbook-head">
+        <span class="guestbook-kicker">观众寄语与感悟</span>
+        <h3 id="guestbookWorkTitle">《作品标题》</h3>
+        <p id="guestbookSubtitle">写下此刻被这幅画触动的心声，让同频的观展者看见</p>
+      </div>
+      <div class="guestbook-list" id="guestbookList"></div>
+      <form class="guestbook-form" id="guestbookForm">
+        <div class="guestbook-form-row">
+          <input id="guestbookAuthorInput" class="guestbook-input guestbook-input--name" type="text" maxlength="16" placeholder="你的昵称（选填，默认匿名）">
+        </div>
+        <textarea id="guestbookTextInput" class="guestbook-textarea" rows="3" maxlength="200" placeholder="写下你的寄语、共鸣或观展感悟…" required></textarea>
+        <div class="guestbook-form-foot">
+          <span class="guestbook-char-tip" id="guestbookCharTip">0 / 200</span>
+          <button class="guestbook-submit-btn" id="guestbookSubmitBtn" type="submit">留下寄语</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 专属共振电子藏票弹窗 -->
   <div class="modal-backdrop" id="ticketModal">
     <div class="dialog-card">
@@ -217,6 +251,6 @@
   <script src="data.js?v=18"></script>
   <script src="audio-engine.js?v=6"></script>
   <script src="gallery3d.js?v=34"></script>
-  <script src="app.js?v=19"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
