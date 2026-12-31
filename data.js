@@ -431,7 +431,7 @@ window.ASVA_GALLERY = {
     },
     {
       "id": "12",
-      "image": "assets/work-03.jpg",
+      "image": "assets/work-03.jpg?v=2",
       "title": "她",
       "artist": "可可",
       "medium": "布面丙烯",
