@@ -10,20 +10,57 @@
     enableCustomVoice: DATA.hasCustomVoiceFiles
   });
 
+  const LOCAL_LIKED_KEY = "asva_gallery_liked_ids_v1";
+  const LOCAL_VISITOR_KEY = "asva_gallery_visitor_id_v1";
+
+  function getOrCreateVisitorId() {
+    try {
+      let id = localStorage.getItem(LOCAL_VISITOR_KEY);
+      if (!id) {
+        id = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem(LOCAL_VISITOR_KEY, id);
+      }
+      return id;
+    } catch {
+      return `v_${Date.now().toString(36)}`;
+    }
+  }
+
+  function loadPersistedLikedIds() {
+    try {
+      const raw = localStorage.getItem(LOCAL_LIKED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function savePersistedLikedIds(set) {
+    try {
+      localStorage.setItem(LOCAL_LIKED_KEY, JSON.stringify([...set]));
+    } catch {}
+  }
+
+  const VISITOR_ID = getOrCreateVisitorId();
+
   const state = {
     activeIndex: 0,
     nearbyIndex: -1,
     theme: "day",
     autoTour: false,
     mediumFilter: "all",
-    resonatedIds: new Set(),
+    resonatedIds: loadPersistedLikedIds(),
+    baseResonanceCounts: {},
     resonanceCounts: {},
     aiTurns: 0,
     lbScale: 1
   };
 
   DATA.artworks.forEach((w, idx) => {
-    state.resonanceCounts[w.id] = 16 + ((idx * 7 + 5) % 29);
+    const base = 16 + ((idx * 7 + 5) % 29);
+    state.baseResonanceCounts[w.id] = base;
+    state.resonanceCounts[w.id] = base + (state.resonatedIds.has(w.id) ? 1 : 0);
   });
 
   // DOM
@@ -624,17 +661,13 @@
   resonateBtn.addEventListener("click", () => {
     const work = DATA.artworks[state.activeIndex];
     if (!work) return;
-    let delta = 1;
-    if (state.resonatedIds.has(work.id)) {
-      state.resonatedIds.delete(work.id);
-      state.resonanceCounts[work.id]--;
-      delta = -1;
-    } else {
-      state.resonatedIds.add(work.id);
-      state.resonanceCounts[work.id]++;
-      audio.playGentleChime(659.25);
-    }
-    syncLikeToServer(work.id, delta);
+    // 一个人对同一幅画只能点赞一次，不可反复点击
+    if (state.resonatedIds.has(work.id)) return;
+    state.resonatedIds.add(work.id);
+    savePersistedLikedIds(state.resonatedIds);
+    state.resonanceCounts[work.id] = (state.resonanceCounts[work.id] || 18) + 1;
+    audio.playGentleChime(659.25);
+    syncLikeToServer(work.id);
     openArtworkPanel(state.activeIndex);
   });
 
@@ -732,27 +765,44 @@
         guestbookState.serverReady = true;
         guestbookState.counts = json.counts;
         if (json.likes && typeof json.likes === "object") {
-          Object.entries(json.likes).forEach(([wid, delta]) => {
-            if (typeof state.resonanceCounts[wid] === "number") {
-              state.resonanceCounts[wid] += Number(delta) || 0;
+          Object.entries(json.likes).forEach(([wid, serverDelta]) => {
+            if (typeof state.baseResonanceCounts[wid] === "number") {
+              state.resonanceCounts[wid] = state.baseResonanceCounts[wid] + (Number(serverDelta) || 0);
             }
           });
         }
         const active = DATA.artworks[state.activeIndex];
-        if (active) updateGuestbookBadge(active.id);
+        if (active) {
+          updateGuestbookBadge(active.id);
+          if (artworkPanel.classList.contains("is-open")) {
+            resonateCount.textContent = String(state.resonanceCounts[active.id] || 18);
+          }
+        }
       }
     } catch {
       // Pure static hosting fallback (GitHub Pages)
     }
   }
 
-  function syncLikeToServer(workId, delta) {
+  async function syncLikeToServer(workId) {
     if (!guestbookState.serverReady) return;
-    fetch(`${GUESTBOOK_API_BASE}/api/likes`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ workId, delta })
-    }).catch(() => {});
+    try {
+      const res = await fetch(`${GUESTBOOK_API_BASE}/api/likes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workId, visitorId: VISITOR_ID })
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && json.ok && typeof json.deltaCount === "number" && typeof state.baseResonanceCounts[workId] === "number") {
+          state.resonanceCounts[workId] = state.baseResonanceCounts[workId] + json.deltaCount;
+          const active = DATA.artworks[state.activeIndex];
+          if (active && active.id === workId) {
+            resonateCount.textContent = String(state.resonanceCounts[workId]);
+          }
+        }
+      }
+    } catch {}
   }
 
   function renderGuestbookList(comments) {

@@ -41,10 +41,11 @@ function readDb() {
     const parsed = JSON.parse(raw);
     return {
       comments: parsed && typeof parsed.comments === "object" ? parsed.comments : {},
-      likes: parsed && typeof parsed.likes === "object" ? parsed.likes : {}
+      likes: parsed && typeof parsed.likes === "object" ? parsed.likes : {},
+      likedBy: parsed && typeof parsed.likedBy === "object" ? parsed.likedBy : {}
     };
   } catch {
-    return { comments: {}, likes: {} };
+    return { comments: {}, likes: {}, likedBy: {} };
   }
 }
 
@@ -158,21 +159,32 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // POST /api/likes  { workId, delta }
+  // POST /api/likes  { workId, visitorId } (strictly 1 like per visitor per artwork)
   if (req.method === "POST" && pathname === "/api/likes") {
     try {
       const body = await readBody(req);
       const workId = sanitizeText(body.workId, 20);
-      const delta = body.delta === -1 ? -1 : 1;
+      const visitorId = sanitizeText(body.visitorId, 48);
       if (!workId) {
         sendJson(res, 400, { ok: false, error: "Missing workId" });
         return;
       }
       const db = readDb();
+      if (!Array.isArray(db.likedBy[workId])) db.likedBy[workId] = [];
+      if (visitorId && db.likedBy[workId].includes(visitorId)) {
+        sendJson(res, 200, {
+          ok: true,
+          workId,
+          alreadyLiked: true,
+          deltaCount: Number(db.likes[workId] || db.likedBy[workId].length)
+        });
+        return;
+      }
+      if (visitorId) db.likedBy[workId].push(visitorId);
       const prev = Number(db.likes[workId] || 0);
-      db.likes[workId] = Math.max(0, prev + delta);
+      db.likes[workId] = prev + 1;
       writeDb(db);
-      sendJson(res, 200, { ok: true, workId, deltaCount: db.likes[workId] });
+      sendJson(res, 200, { ok: true, workId, alreadyLiked: false, deltaCount: db.likes[workId] });
     } catch (err) {
       sendJson(res, 400, { ok: false, error: err.message });
     }
