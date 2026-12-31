@@ -703,6 +703,7 @@
   function updateGuestbookBadge(workId) {
     const countEl = $("guestbookCount");
     const teaserEl = $("guestbookTeaserText");
+    const ctaEl = $("guestbookTeaserCta");
     const localMap = readLocalGuestbook();
     const localLen = Array.isArray(localMap[workId]) ? localMap[workId].length : 0;
     const n = guestbookState.serverReady
@@ -711,8 +712,11 @@
     if (countEl) countEl.textContent = String(n);
     if (teaserEl) {
       teaserEl.textContent = n > 0
-        ? `观众寄语与感悟（${n} 条）· 点击查看或留下心声`
-        : "观众寄语与感悟 · 成为第一位留下心声的观展者";
+        ? `观众寄语与感悟（已有 ${n} 条）`
+        : "观众寄语与感悟 · 留下你的心声";
+    }
+    if (ctaEl) {
+      ctaEl.textContent = n > 0 ? "查看 / 留言 ›" : "写下寄语 ›";
     }
   }
 

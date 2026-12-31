@@ -1719,12 +1719,13 @@ button {
 
 /* ================= Visitor Guestbook (观众寄语与感悟) ================= */
 .guestbook-teaser-btn {
-  margin-top: 14px;
+  margin-bottom: 10px;
   width: 100%;
-  padding: 11px 14px;
+  padding: 10px 13px;
   border-radius: 12px;
-  border: 1px dashed rgba(179, 61, 46, 0.34);
-  background: rgba(179, 61, 46, 0.045);
+  border: 1px solid rgba(179, 61, 46, 0.42);
+  background: linear-gradient(135deg, rgba(179, 61, 46, 0.11), rgba(219, 185, 136, 0.16));
+  box-shadow: 0 3px 10px rgba(179, 61, 46, 0.08);
   color: var(--ink);
   font-size: 12.5px;
   display: flex;
@@ -1732,12 +1733,13 @@ button {
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
 }
 
 .guestbook-teaser-btn:hover {
-  background: rgba(179, 61, 46, 0.09);
-  border-color: rgba(179, 61, 46, 0.56);
+  background: linear-gradient(135deg, rgba(179, 61, 46, 0.16), rgba(219, 185, 136, 0.22));
+  border-color: rgba(179, 61, 46, 0.65);
+  transform: translateY(-1px);
 }
 
 .guestbook-teaser-left {
@@ -1745,7 +1747,20 @@ button {
   align-items: center;
   gap: 7px;
   color: var(--seal);
+  font-weight: 600;
+  min-width: 0;
+  text-align: left;
+}
+
+.guestbook-teaser-cta {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--seal);
+  color: #fffaf4;
+  font-size: 11px;
   font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .guestbook-card {
