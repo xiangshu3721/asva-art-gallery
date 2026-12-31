@@ -288,7 +288,7 @@ class AsvaGallery3D {
 
     ctx.fillStyle = "#b8ab9a";
     ctx.font = '400 23px "PingFang SC", sans-serif';
-    ctx.fillText("四幕空间  ·  二十八件女性主题作品", 72, 1274);
+    ctx.fillText("四幕空间  ·  三十件女性主题作品", 72, 1274);
     ctx.fillStyle = "#8a7e72";
     ctx.font = '400 21px "PingFang SC", sans-serif';
     ctx.fillText("ASVA 活泉 · 用艺术点亮爱与美的生命", 72, 1320);
@@ -1415,12 +1415,14 @@ class AsvaGallery3D {
         { side: "left", z: -60.2 }
       ],
       4: [
-        { side: "right", z: -69.0 },
-        { side: "right", z: -75.0 },
-        { side: "left", z: -67.6 },
-        { side: "left", z: -72.2 },
-        { side: "left", z: -76.8 },
-        { side: "left", z: -81.4 }
+        { side: "right", z: -66.6 },
+        { side: "right", z: -71.4 },
+        { side: "right", z: -76.2 },
+        { side: "left", z: -66.4 },
+        { side: "left", z: -70.4 },
+        { side: "left", z: -74.4 },
+        { side: "left", z: -78.4 },
+        { side: "left", z: -82.2 }
       ]
     };
 
@@ -1597,7 +1599,7 @@ class AsvaGallery3D {
 
     // Adjacent wall placard for the QR artwork
     const placardTex = this._makePlacardTexture({
-      id: "29",
+      id: "32",
       medium: "互动共创",
       title: "下一幅，由你共创",
       artist: "ASVA 微信艺术社群",
