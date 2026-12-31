@@ -610,7 +610,7 @@
       entryWalkHint.classList.add("is-hidden");
     }
   };
-  setTimeout(hideEntryWalkHint, 7500);
+  setTimeout(hideEntryWalkHint, 4000);
 
   let bgmAutoUnlocked = false;
   const unlockBgmOnFirstGesture = (e) => {

@@ -1545,11 +1545,10 @@ button {
 }
 
 .entry-hand-icon {
-  width: 34px;
-  height: 34px;
-  color: #b33d2e;
-  filter: drop-shadow(0 4px 10px rgba(42, 32, 24, 0.24));
-  animation: entryHandBob 1.45s ease-in-out infinite;
+  font-size: 30px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(42, 32, 24, 0.22));
+  animation: entryHandBob 1.35s ease-in-out infinite;
 }
 
 .entry-ground-ripple {
