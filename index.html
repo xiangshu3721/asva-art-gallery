@@ -11,9 +11,17 @@
   <meta property="og:description" content="第一人称走进 4 个东方浪漫主题 3D 展厅，漫步 32 件女性主义艺术作品之间，开启声波共振。">
   <meta property="og:image" content="https://xiangshu3721.github.io/asva-art-gallery/assets/asva-logo.png">
   <link rel="icon" type="image/png" href="assets/asva-logo.png">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="preload" href="lib/three.min.js" as="script">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
+
+  <!-- 0ms 即时首屏轻量加载提示（WebGL 首帧渲染完成后自动淡出，防止安卓手机白屏等待） -->
+  <div class="boot-loader" id="bootLoader" aria-label="正在进入展厅">
+    <img class="boot-loader-logo" src="assets/asva-logo.png" alt="ASVA">
+    <div class="boot-loader-title">嘘｜她声与共振</div>
+    <div class="boot-loader-sub">正在开启 3D 沉浸式展厅…</div>
+  </div>
 
   <!-- 全屏实时 WebGL 3D 沉浸式美术馆舞台（打开即直接进入序厅） -->
   <div id="gallery3dStage" class="gallery-3d-stage" aria-label="ASVA 3D 线上艺术画廊空间"></div>
@@ -279,7 +287,7 @@
   <script src="lib/three.min.js"></script>
   <script src="data.js?v=21"></script>
   <script src="audio-engine.js?v=7"></script>
-  <script src="gallery3d.js?v=37"></script>
-  <script src="app.js?v=24"></script>
+  <script src="gallery3d.js?v=38"></script>
+  <script src="app.js?v=25"></script>
 </body>
 </html>

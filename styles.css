@@ -2125,6 +2125,53 @@ button {
   vertical-align: middle;
 }
 
+/* ================= Instant First-Paint Boot Loader ================= */
+.boot-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #f3ece1;
+  color: #2c2421;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.boot-loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.boot-loader-logo {
+  width: 56px;
+  height: 56px;
+  animation: bootPulse 1.8s ease-in-out infinite;
+}
+
+.boot-loader-title {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  color: #2c2421;
+}
+
+.boot-loader-sub {
+  margin-top: 8px;
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: #8b7b6e;
+}
+
+@keyframes bootPulse {
+  0%, 100% { transform: scale(1); opacity: 0.92; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+
+
 
 
 

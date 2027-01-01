@@ -82,9 +82,14 @@ class AsvaGallery3D {
   }
 
   _initRenderer() {
-    const isMobile = window.innerWidth < 900;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
+    this.isMobile = window.innerWidth < 900 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    this.isAndroid = /Android/i.test(navigator.userAgent);
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: !this.isAndroid,
+      powerPreference: "high-performance"
+    });
+    const maxDpr = this.isAndroid ? 1.25 : (this.isMobile ? 1.5 : 2);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1476,7 +1481,8 @@ class AsvaGallery3D {
       group.add(matBoard);
       this.artworkMeshes.push(matBoard);
 
-      const artMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0.02 });
+      // MeshBasicMaterial keeps original painting colors crisp & skips heavy PBR fragment shading on Android GPUs
+      const artMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const artMesh = new THREE.Mesh(new THREE.PlaneGeometry(defaultW, defaultH), artMat);
       artMesh.position.z = 0.075;
       artMesh.userData = { workIndex: globalIdx, workId: work.id, isArtCanvas: true };
@@ -1493,15 +1499,22 @@ class AsvaGallery3D {
       group.add(hitPad);
       this.artworkMeshes.push(hitPad);
 
-      // Museum Wall Placard right beside the painting (墙面纸贴，含「与作者互动」及可选「聆听画作乐曲」直达按钮)
-      const placardTex = this._makePlacardTexture(work);
+      // Museum Wall Placard right beside the painting: build Act 1 immediately, lazy-build Act 2-4 after first frame!
       const hasSong = Boolean(work.songUrl);
       const placardW = hasSong ? 0.88 : 0.82;
       const placardH = hasSong ? 0.72 : 0.54;
+      const placardMat = new THREE.MeshBasicMaterial({ color: 0xfcf9f3 });
+      if (work.act === 1) {
+        placardMat.map = this._makePlacardTexture(work);
+        placardMat.color.setHex(0xffffff);
+      } else {
+        if (!this.placardBuildQueue) this.placardBuildQueue = [];
+        this.placardBuildQueue.push({ work, mat: placardMat });
+      }
 
       const placardMesh = new THREE.Mesh(
         new THREE.PlaneGeometry(placardW, placardH),
-        new THREE.MeshBasicMaterial({ map: placardTex })
+        placardMat
       );
       placardMesh.position.set(defaultW / 2 + 0.56, hasSong ? -0.26 : -0.32, 0.02);
       placardMesh.userData = { workIndex: globalIdx, workId: work.id, isPlacard: true };
@@ -1906,7 +1919,7 @@ class AsvaGallery3D {
   _makePlacardTexture(work) {
     const hasSong = Boolean(work.songUrl);
     const W = 540, H = hasSong ? 468 : 360;
-    const scale = 1.5;
+    const scale = this.isMobile ? 1.0 : 1.5;
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(W * scale);
     canvas.height = Math.round(H * scale);
@@ -2560,8 +2573,24 @@ class AsvaGallery3D {
       }
     }
 
-    this._detectRoomAndNearby();
+    this._frameCount = (this._frameCount || 0) + 1;
+    if (this._frameCount % 4 === 1) {
+      this._detectRoomAndNearby();
+    }
     this.renderer.render(this.scene, this.camera);
+
+    if (!this._didFirstFrame) {
+      this._didFirstFrame = true;
+      if (this.cb.onFirstFrame) this.cb.onFirstFrame();
+    } else if (this.placardBuildQueue && this.placardBuildQueue.length > 0) {
+      // Build 2 remaining wall placards per frame after Frame 1 so Android never freezes on startup
+      for (let k = 0; k < 2 && this.placardBuildQueue.length > 0; k++) {
+        const item = this.placardBuildQueue.shift();
+        item.mat.map = this._makePlacardTexture(item.work);
+        item.mat.color.setHex(0xffffff);
+        item.mat.needsUpdate = true;
+      }
+    }
   }
 }
 

@@ -170,11 +170,23 @@
         audio.toggleArtworkSong(w);
       }
     },
+    onFirstFrame: () => {
+      const loader = $("bootLoader");
+      if (loader && !loader.classList.contains("is-done")) {
+        loader.classList.add("is-done");
+      }
+    },
     onAutoTourStop: () => {
       state.autoTour = false;
     },
     onOpenWechat: () => openWechatModal()
   });
+
+  // Safety fallback: never leave bootLoader stuck even if WebGL takes longer on very old devices
+  setTimeout(() => {
+    const loader = $("bootLoader");
+    if (loader) loader.classList.add("is-done");
+  }, 4000);
 
   // 固定温暖日间宣纸模式（已取消黑夜模式）
   document.documentElement.setAttribute("data-theme", "day");

@@ -1,7 +1,10 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 const { URL } = require("url");
+
+const COMPRESSIBLE_EXTS = new Set([".html", ".css", ".js", ".json", ".svg", ".bin"]);
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
@@ -214,12 +217,24 @@ const server = http.createServer(async (req, res) => {
     }
     const ext = path.extname(safePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    const cacheControl = ext === ".html" ? "no-cache" : "public, max-age=86400";
-    res.writeHead(200, {
-      "Content-Type": contentType,
-      "Cache-Control": cacheControl
-    });
-    fs.createReadStream(safePath).pipe(res);
+    const cacheControl = ext === ".html" ? "no-cache" : "public, max-age=604800";
+    const acceptEnc = String(req.headers["accept-encoding"] || "");
+    const shouldGzip = COMPRESSIBLE_EXTS.has(ext) && acceptEnc.includes("gzip") && stat.size > 1024;
+    if (shouldGzip) {
+      res.writeHead(200, {
+        "Content-Type": contentType,
+        "Content-Encoding": "gzip",
+        "Vary": "Accept-Encoding",
+        "Cache-Control": cacheControl
+      });
+      fs.createReadStream(safePath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+    } else {
+      res.writeHead(200, {
+        "Content-Type": contentType,
+        "Cache-Control": cacheControl
+      });
+      fs.createReadStream(safePath).pipe(res);
+    }
   });
 });
 
