@@ -66,7 +66,10 @@ window.ASVA_GALLERY = {
         "打破幻想",
         "爱自己",
         "微光"
-      ]
+      ],
+      "songUrl": "audio/song-22.mp3",
+      "songTitle": "甜蜜的谎言 · 专属乐曲",
+      "songDuration": "02:00"
     },
     {
       "id": "04",
@@ -104,7 +107,10 @@ window.ASVA_GALLERY = {
         "主体意识",
         "自我叙事",
         "觉醒"
-      ]
+      ],
+      "songUrl": "audio/song-09.mp3",
+      "songTitle": "他者洪流 · 专属乐曲",
+      "songDuration": "02:00"
     },
     {
       "id": "26",
@@ -199,7 +205,10 @@ window.ASVA_GALLERY = {
         "情绪释放",
         "未驯服",
         "力量"
-      ]
+      ],
+      "songUrl": "audio/song-10.mp3",
+      "songTitle": "未驯服的她 · 专属乐曲",
+      "songDuration": "01:10"
     },
     {
       "id": "13",
@@ -218,7 +227,10 @@ window.ASVA_GALLERY = {
         "身体记忆",
         "看见疼痛",
         "温柔力量"
-      ]
+      ],
+      "songUrl": "audio/song-13.mp3",
+      "songTitle": "永远的疤痕 · 专属乐曲",
+      "songDuration": "02:00"
     },
     {
       "id": "14",
@@ -237,7 +249,10 @@ window.ASVA_GALLERY = {
         "打破规训",
         "生命力",
         "未驯服"
-      ]
+      ],
+      "songUrl": "audio/song-14.mp3",
+      "songTitle": "不被驯服的春天 · 专属乐曲",
+      "songDuration": "01:00"
     },
     {
       "id": "17",
@@ -256,7 +271,10 @@ window.ASVA_GALLERY = {
         "被听见",
         "韧性",
         "女性力量"
-      ]
+      ],
+      "songUrl": "audio/song-17.mp3",
+      "songTitle": "妳说 · 专属乐曲",
+      "songDuration": "02:00"
     },
     {
       "id": "20",
@@ -449,7 +467,10 @@ window.ASVA_GALLERY = {
         "丰盈生命",
         "自我认同",
         "自由"
-      ]
+      ],
+      "songUrl": "audio/song-12.mp3",
+      "songTitle": "她 · 专属乐曲",
+      "songDuration": "06:45"
     },
     {
       "id": "16",
@@ -468,7 +489,10 @@ window.ASVA_GALLERY = {
         "亲密与独立",
         "温柔",
         "成为海"
-      ]
+      ],
+      "songUrl": "audio/song-16.mp3",
+      "songTitle": "允许自己成为海 · 专属乐曲",
+      "songDuration": "02:00"
     },
     {
       "id": "19",
@@ -520,7 +544,10 @@ window.ASVA_GALLERY = {
         "交互艺术",
         "实验影像",
         "女性叙事"
-      ]
+      ],
+      "songUrl": "audio/song-24.mp3",
+      "songTitle": "SaSa · 专属乐曲",
+      "songDuration": "00:27"
     },
     {
       "id": "25",
@@ -558,7 +585,10 @@ window.ASVA_GALLERY = {
         "裂隙微光",
         "苏醒",
         "自我发声"
-      ]
+      ],
+      "songUrl": "audio/song-27.mp3",
+      "songTitle": "隙响 · 专属乐曲",
+      "songDuration": "02:43"
     },
     {
       "id": "28",
@@ -577,7 +607,10 @@ window.ASVA_GALLERY = {
         "环中自照",
         "边界",
         "舒展"
-      ]
+      ],
+      "songUrl": "audio/song-28.mp3",
+      "songTitle": "环中自照 · 专属乐曲",
+      "songDuration": "02:00"
     },
     {
       "id": "29",
@@ -615,7 +648,10 @@ window.ASVA_GALLERY = {
         "自由洒脱",
         "独立包容",
         "不被定义"
-      ]
+      ],
+      "songUrl": "audio/song-30.mp3",
+      "songTitle": "觉对话 · 专属乐曲",
+      "songDuration": "00:41"
     },
     {
       "id": "31",
