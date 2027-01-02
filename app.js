@@ -290,8 +290,20 @@
     artworkPanel.classList.add("is-open");
   }
 
+  const expandPanelBtn = $("expandPanelBtn");
+  function setPanelExpanded(expanded) {
+    artworkPanel.classList.toggle("is-expanded", expanded);
+    if (expandPanelBtn) {
+      expandPanelBtn.textContent = expanded ? "收起 ⤡" : "展开阅读 ⤢";
+    }
+  }
+  expandPanelBtn?.addEventListener("click", () => {
+    setPanelExpanded(!artworkPanel.classList.contains("is-expanded"));
+  });
+
   function closeArtworkPanel() {
     artworkPanel.classList.remove("is-open");
+    setPanelExpanded(false);
     if (audio.isVoicePlaying) audio.stopVoiceGuide();
   }
 

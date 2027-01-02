@@ -12,7 +12,7 @@
   <meta property="og:image" content="https://xiangshu3721.github.io/asva-art-gallery/assets/asva-logo.png">
   <link rel="icon" type="image/png" href="assets/asva-logo.png">
   <link rel="preload" href="lib/three.min.js" as="script">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=21">
 </head>
 <body>
 
@@ -78,38 +78,41 @@
         <span class="placard-num" id="placardNum">NO. 01</span>
         <span class="placard-medium" id="placardMedium">AI 共创</span>
       </div>
-      <button class="panel-close-btn" id="closeArtworkPanelBtn" aria-label="收起介绍继续漫步">✕</button>
-    </div>
-
-    <div class="panel-hero-row">
-      <button class="panel-thumb-btn" id="panelThumbBtn" title="点击放大查看高清原图" aria-label="点击放大查看高清原图">
-        <img id="panelThumbImg" src="" alt="">
-        <span class="panel-thumb-zoom" id="panelThumbBadge" aria-hidden="true">放大</span>
-      </button>
-      <div class="panel-hero-meta">
-        <h2 class="placard-title" id="placardTitle">作品标题</h2>
-        <div class="placard-artist-row">
-          <span class="placard-artist" id="placardArtist">艺术家</span>
-          <span class="placard-size" id="placardSize"></span>
-        </div>
-        <div class="panel-thumb-hint" id="panelThumbHint">轻触缩略图可全屏缩放细赏</div>
-      </div>
-    </div>
-
-    <!-- 画作专属乐曲播放器（仅配有专属歌曲的作品显示） -->
-    <div class="panel-song-card" id="panelSongCard" hidden>
-      <button class="panel-song-play" id="panelSongPlayBtn" type="button" aria-label="播放画作专属乐曲">▶</button>
-      <div class="panel-song-info">
-        <div class="panel-song-head">
-          <span class="panel-song-label">♪ 画作专属乐曲</span>
-          <span class="panel-song-time" id="panelSongTime">00:00 / 03:57</span>
-        </div>
-        <div class="panel-song-title" id="panelSongTitle">寻我 · 低喃埙声版</div>
-        <div class="panel-song-track"><div class="panel-song-fill" id="panelSongFill"></div></div>
+      <div class="panel-head-actions">
+        <button class="panel-expand-btn" id="expandPanelBtn" type="button" aria-label="展开或收起全文">展开阅读</button>
+        <button class="panel-close-btn" id="closeArtworkPanelBtn" aria-label="收起介绍继续漫步">✕</button>
       </div>
     </div>
 
     <div class="placard-statement-wrap" id="statementWrap">
+      <div class="panel-hero-row">
+        <button class="panel-thumb-btn" id="panelThumbBtn" title="点击放大查看高清原图" aria-label="点击放大查看高清原图">
+          <img id="panelThumbImg" src="" alt="">
+          <span class="panel-thumb-zoom" id="panelThumbBadge" aria-hidden="true">放大</span>
+        </button>
+        <div class="panel-hero-meta">
+          <h2 class="placard-title" id="placardTitle">作品标题</h2>
+          <div class="placard-artist-row">
+            <span class="placard-artist" id="placardArtist">艺术家</span>
+            <span class="placard-size" id="placardSize"></span>
+          </div>
+          <div class="panel-thumb-hint" id="panelThumbHint">轻触缩略图可全屏缩放细赏</div>
+        </div>
+      </div>
+
+      <!-- 画作专属乐曲播放器（仅配有专属歌曲的作品显示） -->
+      <div class="panel-song-card" id="panelSongCard" hidden>
+        <button class="panel-song-play" id="panelSongPlayBtn" type="button" aria-label="播放画作专属乐曲">▶</button>
+        <div class="panel-song-info">
+          <div class="panel-song-head">
+            <span class="panel-song-label">♪ 画作专属乐曲</span>
+            <span class="panel-song-time" id="panelSongTime">00:00 / 03:57</span>
+          </div>
+          <div class="panel-song-title" id="panelSongTitle">寻我 · 低喃埙声版</div>
+          <div class="panel-song-track"><div class="panel-song-fill" id="panelSongFill"></div></div>
+        </div>
+      </div>
+
       <div class="placard-statement" id="placardStatement"></div>
       <div class="ai-note-box">
         <div class="ai-note-title"><span class="star-mark" aria-hidden="true">✦</span> ASVA 诗意策展导读</div>
@@ -133,10 +136,6 @@
         <button class="resonate-btn" id="resonateBtn">
           <span id="resonateIcon">♡</span>
           <span id="resonateCount">18</span>
-        </button>
-        <button class="resonate-btn" id="openGuestbookBtn">
-          <span>✎ 寄语</span>
-          <span id="guestbookCount">0</span>
         </button>
         <button class="resonate-btn" id="openTicketBtn">共振藏票</button>
       </div>
@@ -288,6 +287,6 @@
   <script src="data.js?v=22"></script>
   <script src="audio-engine.js?v=7"></script>
   <script src="gallery3d.js?v=38"></script>
-  <script src="app.js?v=25"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>
