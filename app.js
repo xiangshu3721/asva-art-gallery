@@ -294,7 +294,7 @@
   function setPanelExpanded(expanded) {
     artworkPanel.classList.toggle("is-expanded", expanded);
     if (expandPanelBtn) {
-      expandPanelBtn.textContent = expanded ? "收起 ⤡" : "展开阅读 ⤢";
+      expandPanelBtn.textContent = expanded ? "↑ 收起" : "↓ 展开";
     }
   }
   expandPanelBtn?.addEventListener("click", () => {
